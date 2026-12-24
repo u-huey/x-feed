@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { animate } from "@/lib/animate"
 import type { Post } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
@@ -15,7 +16,7 @@ export function PostText({ post }: { post: Post }) {
       variant="ghost"
       aria-expanded={open}
       onClick={() => {
-        if (!window.getSelection()?.toString()) setOpen(!open)
+        if (!window.getSelection()?.toString()) animate(() => setOpen(!open))
       }}
       className="block h-auto w-full min-w-0 p-0 text-left font-normal select-text whitespace-normal hover:bg-transparent"
     >

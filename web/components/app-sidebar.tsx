@@ -13,14 +13,16 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useApi } from "@/hooks/use-api"
 import type { Author } from "@/lib/api"
 import { views, type Selection } from "@/lib/views"
 
-type Props = { selection: Selection; onSelect: (selection: Selection) => void }
+type Props = {
+  authors: Author[]
+  selection: Selection
+  onSelect: (selection: Selection) => void
+}
 
-export function AppSidebar({ selection, onSelect }: Props) {
-  const { data: authors } = useApi<Author[]>("/api/authors")
+export function AppSidebar({ authors, selection, onSelect }: Props) {
   const { setOpenMobile } = useSidebar()
   const select = (next: Partial<Selection>) => {
     onSelect({ ...selection, ...next, page: 1 })
@@ -53,7 +55,7 @@ export function AppSidebar({ selection, onSelect }: Props) {
           <SidebarGroupLabel>Người</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {authors?.map(({ author, unseen }) => (
+              {authors.map(({ author, unseen }) => (
                 <SidebarMenuItem key={author}>
                   <SidebarMenuButton isActive={selection.author === author} onClick={() => select({ author, label: unseen > 0 ? "none" : "" })}>
                     <span>{author}</span>
