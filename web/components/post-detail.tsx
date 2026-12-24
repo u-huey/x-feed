@@ -36,12 +36,35 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
       <DialogContent
         showCloseButton={false}
         initialFocus={closeButton}
-        className="flex max-w-full flex-col gap-0 overflow-hidden bg-tray p-0 text-base max-md:top-0 max-md:left-0 max-md:h-dvh max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none sm:max-w-full md:max-h-[85dvh] md:max-w-2xl"
+        className="flex max-w-full flex-col gap-0 overflow-hidden bg-tray p-0 text-base max-md:top-0 max-md:left-0 max-md:h-dvh max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none sm:max-w-full md:max-h-[85dvh] md:max-w-lg md:rounded-2xl"
       >
         <DialogTitle className="sr-only">Bài của {post.author}</DialogTitle>
         <PostShell
           post={post}
           face
+          footer={
+            <>
+              <Button
+                variant={label === "drop" ? "secondary" : "outline"}
+                className="h-12 flex-1 md:h-9 md:flex-none md:px-5"
+                aria-label={label === "drop" ? "Đã bỏ" : "Bỏ"}
+                aria-pressed={label === "drop"}
+                onClick={() => onDecide(post, label === "drop" ? null : "drop")}
+              >
+                <XIcon />
+                {label === "drop" ? "Đã bỏ" : "Bỏ"}
+              </Button>
+              <Button
+                className="h-12 flex-1 md:h-9 md:flex-none md:px-5"
+                aria-label={label === "keep" ? "Đã giữ" : "Giữ"}
+                aria-pressed={label === "keep"}
+                onClick={() => onDecide(post, label === "keep" ? null : "keep")}
+              >
+                <CheckIcon />
+                {label === "keep" ? "Đã giữ" : "Giữ"}
+              </Button>
+            </>
+          }
           actions={
             <>
               <OpenPost post={post} />
@@ -80,27 +103,6 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
             )}
           </div>
         </PostShell>
-        <div className="grid shrink-0 grid-cols-2 gap-3 p-3 md:flex md:justify-end md:gap-2">
-          <Button
-            variant={label === "drop" ? "secondary" : "outline"}
-            className="h-12 md:h-9 md:px-5"
-            aria-label={label === "drop" ? "Đã bỏ" : "Bỏ"}
-            aria-pressed={label === "drop"}
-            onClick={() => onDecide(post, label === "drop" ? null : "drop")}
-          >
-            <XIcon />
-            {label === "drop" ? "Đã bỏ" : "Bỏ"}
-          </Button>
-          <Button
-            className="h-12 md:h-9 md:px-5"
-            aria-label={label === "keep" ? "Đã giữ" : "Giữ"}
-            aria-pressed={label === "keep"}
-            onClick={() => onDecide(post, label === "keep" ? null : "keep")}
-          >
-            <CheckIcon />
-            {label === "keep" ? "Đã giữ" : "Giữ"}
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   )

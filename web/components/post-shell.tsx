@@ -11,6 +11,7 @@ type Props = React.ComponentProps<typeof Card> & {
   picked?: boolean
   face?: boolean
   actions?: React.ReactNode
+  footer?: React.ReactNode
 }
 
 export function PostShell({
@@ -18,6 +19,7 @@ export function PostShell({
   picked,
   face,
   actions,
+  footer,
   className,
   children,
   ...props
@@ -25,7 +27,7 @@ export function PostShell({
   return (
     <Card
       className={cn(
-        "gap-0 bg-tray py-0",
+        "gap-0 rounded-2xl bg-tray px-1.5 pt-0 pb-1.5",
         picked && "bg-primary/5 ring-primary",
         className
       )}
@@ -33,8 +35,8 @@ export function PostShell({
     >
       <div
         className={cn(
-          "flex min-h-14 items-center gap-3 py-2 pl-4",
-          actions ? "pr-2" : "pr-4"
+          "flex min-h-14 items-center gap-3 py-2 pl-2.5",
+          actions ? "pr-0" : "pr-2.5"
         )}
       >
         {face && (
@@ -54,6 +56,11 @@ export function PostShell({
       >
         {children}
       </Card>
+      {footer && (
+        <div className="flex shrink-0 items-center justify-end gap-2 pt-1.5">
+          {footer}
+        </div>
+      )}
     </Card>
   )
 }

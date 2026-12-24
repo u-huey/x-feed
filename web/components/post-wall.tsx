@@ -33,20 +33,18 @@ export function PostWall({
               <PostShell
                 post={post}
                 picked={picked}
-                actions={
-                  <>
-                    <OpenPost post={post} />
-                    <Button
-                      variant={picked ? "default" : "outline"}
-                      className="h-11 md:h-9"
-                      aria-pressed={picked}
-                      aria-label={`Giữ bài của ${post.author}`}
-                      onClick={() => marking.mark(post, picked ? null : "keep")}
-                    >
-                      {picked ? <CheckIcon /> : <PlusIcon />}
-                      {picked ? "Đã giữ" : "Giữ"}
-                    </Button>
-                  </>
+                actions={<OpenPost post={post} />}
+                footer={
+                  <Button
+                    variant={picked ? "default" : "outline"}
+                    className="h-11 md:h-9"
+                    aria-pressed={picked}
+                    aria-label={`Giữ bài của ${post.author}`}
+                    onClick={() => marking.mark(post, picked ? null : "keep")}
+                  >
+                    {picked ? <CheckIcon /> : <PlusIcon />}
+                    {picked ? "Đã giữ" : "Giữ"}
+                  </Button>
                 }
                 className={cn(
                   "*:data-[slot=card]:transition-colors *:data-[slot=card]:hover:bg-card-hover",
