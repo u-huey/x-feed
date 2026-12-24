@@ -76,6 +76,14 @@ export default function Page() {
               selection={selection}
               onSaved={saved}
               onPage={goToPage}
+              onBack={() =>
+                setSelection((current) => ({
+                  ...current,
+                  people: true,
+                  author: "",
+                  page: 1,
+                }))
+              }
             />
             <ClaudeBar version={version} />
           </>

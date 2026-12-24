@@ -144,6 +144,8 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await page.getByRole("button", { name: /^nguoi11/ }).click()
     await asked
     await expect(page.getByLabel("Tìm người")).toBeHidden()
+    await page.getByRole("button", { name: "Về danh sách người" }).click()
+    await expect(page.getByLabel("Tìm người")).toBeVisible()
   })
 
   test("đọc danh sách người lỗi thì báo lỗi, không báo trống", async ({
