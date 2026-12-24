@@ -113,6 +113,17 @@ test.describe("điện thoại: vuốt thẻ", () => {
       page.getByRole("heading", { name: "Chưa xem · 2" })
     ).toBeVisible()
   })
+
+  test("xoay ngang vẫn bấm được nút khi đã có thanh copy", async ({ page }, {
+    project,
+  }) => {
+    await page.setViewportSize({ width: 667, height: 375 })
+    await openFeed(page, project.name)
+    await keepButtons(page, project.name).click()
+    await expect(page.getByRole("button", { name: /Copy/ })).toBeVisible()
+    await keepButtons(page, project.name).click({ timeout: 5000 })
+    await expect(page.getByText("Hết.", { exact: true })).toBeVisible()
+  })
 })
 
 test.describe("màn rộng: bảng ghim", () => {

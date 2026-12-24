@@ -42,7 +42,7 @@ export default function Page() {
         selection={selection}
         onSelect={setSelection}
       />
-      <SidebarInset className="min-w-0 has-data-deck:h-svh">
+      <SidebarInset className="min-w-0 [@media(min-height:520px)]:has-data-deck:h-svh">
         <header className="flex items-center gap-2 border-b bg-card p-2">
           <SidebarTrigger className="size-11 md:size-9" />
           <RunStatus />
