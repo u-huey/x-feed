@@ -4,7 +4,9 @@ import * as React from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { FilterBar } from "@/components/filter-bar"
+import { NewsList } from "@/components/news-list"
 import { PostFeed } from "@/components/post-feed"
+import { RunStatus } from "@/components/run-status"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { useApi } from "@/hooks/use-api"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -25,11 +27,18 @@ export default function Page() {
     <SidebarProvider open={open ?? wide} onOpenChange={setOpen}>
       <AppSidebar authors={authors} selection={selection} onSelect={setSelection} />
       <SidebarInset className="min-w-0">
-        <header className="flex items-center border-b p-2">
+        <header className="flex items-center gap-2 border-b p-2">
           <SidebarTrigger className="size-11 md:size-9" />
+          <RunStatus />
         </header>
-        <FilterBar authors={authors.map(({ author }) => author)} selection={selection} onChange={setSelection} />
-        <PostFeed key={view} selection={selection} version={version} onSaved={saved} onPage={goToPage} />
+        {selection.news ? (
+          <NewsList />
+        ) : (
+          <>
+            <FilterBar authors={authors.map(({ author }) => author)} selection={selection} onChange={setSelection} />
+            <PostFeed key={view} selection={selection} version={version} onSaved={saved} onPage={goToPage} />
+          </>
+        )}
       </SidebarInset>
     </SidebarProvider>
   )

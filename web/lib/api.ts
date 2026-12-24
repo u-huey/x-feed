@@ -18,3 +18,7 @@ export type PostPage = {
 }
 
 export type Author = { author: string; unseen: number }
+
+export type NewsItem = { id: string; title: string; meta: string }
+
+export type Run = { ran_at: string; post_count: number; error: string }
