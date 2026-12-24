@@ -88,7 +88,7 @@ export function PostFeed({ selection, onSaved, onPage, onBack }: Props) {
             <ArrowLeftIcon />
           </Button>
         )}
-        <h1 className="text-xl font-semibold tracking-tight">
+        <h1 className="min-w-0 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">
           {title}
           {data && (
             <span className="text-sm font-normal text-subtle-foreground tabular-nums">
