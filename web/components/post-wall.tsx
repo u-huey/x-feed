@@ -33,6 +33,21 @@ export function PostWall({
               <PostShell
                 post={post}
                 picked={picked}
+                actions={
+                  <>
+                    <OpenPost post={post} />
+                    <Button
+                      variant={picked ? "default" : "outline"}
+                      className="h-11 md:h-9"
+                      aria-pressed={picked}
+                      aria-label={`Giữ bài của ${post.author}`}
+                      onClick={() => marking.mark(post, picked ? null : "keep")}
+                    >
+                      {picked ? <CheckIcon /> : <PlusIcon />}
+                      {picked ? "Đã giữ" : "Giữ"}
+                    </Button>
+                  </>
+                }
                 className={cn(
                   "*:data-[slot=card]:transition-colors *:data-[slot=card]:hover:bg-card-hover",
                   label === "drop" && "opacity-50"
@@ -59,19 +74,6 @@ export function PostWall({
                     </span>
                   </Button>
                 </CardContent>
-                <div className="flex items-center justify-between px-2 pb-2">
-                  <Button
-                    variant={picked ? "default" : "ghost"}
-                    className="h-11 md:h-9"
-                    aria-pressed={picked}
-                    aria-label={`Giữ bài của ${post.author}`}
-                    onClick={() => marking.mark(post, picked ? null : "keep")}
-                  >
-                    {picked ? <CheckIcon /> : <PlusIcon />}
-                    {picked ? "Đã giữ" : "Giữ"}
-                  </Button>
-                  <OpenPost post={post} />
-                </div>
               </PostShell>
             </li>
           )

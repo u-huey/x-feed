@@ -36,12 +36,30 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
       <DialogContent
         showCloseButton={false}
         initialFocus={closeButton}
-        className="flex max-w-full flex-col gap-0 overflow-hidden bg-tray p-0 text-base max-md:top-0 max-md:left-0 max-md:h-dvh max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:**:data-[slot=card]:rounded-b-none sm:max-w-full md:max-h-[85dvh] md:max-w-2xl"
+        className="flex max-w-full flex-col gap-0 overflow-hidden bg-tray p-0 text-base max-md:top-0 max-md:left-0 max-md:h-dvh max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none sm:max-w-full md:max-h-[85dvh] md:max-w-2xl"
       >
         <DialogTitle className="sr-only">Bài của {post.author}</DialogTitle>
         <PostShell
           post={post}
           face
+          actions={
+            <>
+              <OpenPost post={post} />
+              <DialogClose
+                render={
+                  <Button
+                    ref={closeButton}
+                    variant="ghost"
+                    size="icon"
+                    className="size-11 md:size-9"
+                    aria-label="Đóng"
+                  />
+                }
+              >
+                <XIcon />
+              </DialogClose>
+            </>
+          }
           className="min-h-0 flex-1 overflow-hidden rounded-none ring-0"
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 text-lg md:text-base">
@@ -61,48 +79,28 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
               </p>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-2 border-t p-3 max-md:justify-center max-md:gap-6">
-            <Button
-              className="h-9 px-4 max-md:size-16 max-md:rounded-full max-md:px-0"
-              aria-label={label === "keep" ? "Đã giữ" : "Giữ"}
-              aria-pressed={label === "keep"}
-              onClick={() => onDecide(post, label === "keep" ? null : "keep")}
-            >
-              <CheckIcon className="max-md:size-6" />
-              <span className="max-md:hidden">
-                {label === "keep" ? "Đã giữ" : "Giữ"}
-              </span>
-            </Button>
-            <Button
-              variant={label === "drop" ? "secondary" : "ghost"}
-              className="h-9 px-4 max-md:order-first max-md:size-16 max-md:rounded-full max-md:border-border max-md:px-0"
-              aria-label={label === "drop" ? "Đã bỏ" : "Bỏ"}
-              aria-pressed={label === "drop"}
-              onClick={() => onDecide(post, label === "drop" ? null : "drop")}
-            >
-              <XIcon className="max-md:size-6" />
-              <span className="max-md:hidden">
-                {label === "drop" ? "Đã bỏ" : "Bỏ"}
-              </span>
-            </Button>
-            <div className="md:ml-auto">
-              <OpenPost post={post} />
-            </div>
-          </div>
         </PostShell>
-        <DialogClose
-          render={
-            <Button
-              ref={closeButton}
-              variant="ghost"
-              size="icon"
-              className="absolute top-2 right-2 size-11"
-              aria-label="Đóng"
-            />
-          }
-        >
-          <XIcon />
-        </DialogClose>
+        <div className="grid shrink-0 grid-cols-2 gap-3 p-3 md:flex md:justify-end md:gap-2">
+          <Button
+            variant={label === "drop" ? "secondary" : "outline"}
+            className="h-12 md:h-9 md:px-5"
+            aria-label={label === "drop" ? "Đã bỏ" : "Bỏ"}
+            aria-pressed={label === "drop"}
+            onClick={() => onDecide(post, label === "drop" ? null : "drop")}
+          >
+            <XIcon />
+            {label === "drop" ? "Đã bỏ" : "Bỏ"}
+          </Button>
+          <Button
+            className="h-12 md:h-9 md:px-5"
+            aria-label={label === "keep" ? "Đã giữ" : "Giữ"}
+            aria-pressed={label === "keep"}
+            onClick={() => onDecide(post, label === "keep" ? null : "keep")}
+          >
+            <CheckIcon />
+            {label === "keep" ? "Đã giữ" : "Giữ"}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   )
