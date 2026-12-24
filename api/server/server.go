@@ -1,7 +1,6 @@
 package server
 
 import (
-	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -14,13 +13,10 @@ import (
 
 const maxBody = 5 << 20
 
-type Saver interface {
-	Save(ctx context.Context, batch store.Batch, at time.Time) error
-}
-
-func New(saver Saver, token string) http.Handler {
+func New(s *store.Store, token string) http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("POST /api/ingest", requireToken(token, ingest(saver)))
+	mux.Handle("POST /api/ingest", requireToken(token, ingest(s)))
+	addReadRoutes(mux, s)
 	return mux
 }
 
@@ -35,14 +31,14 @@ func requireToken(token string, next http.Handler) http.Handler {
 	})
 }
 
-func ingest(saver Saver) http.HandlerFunc {
+func ingest(s *store.Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var batch store.Batch
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&batch); err != nil {
 			http.Error(w, "JSON không đọc được", http.StatusBadRequest)
 			return
 		}
-		err := saver.Save(r.Context(), batch, time.Now())
+		err := s.Save(r.Context(), batch, time.Now())
 		switch {
 		case errors.Is(err, store.ErrBadBatch):
 			http.Error(w, err.Error(), http.StatusBadRequest)
