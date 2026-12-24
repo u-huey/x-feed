@@ -55,7 +55,7 @@ export function AppSidebar({ selection, onSelect }: Props) {
             <SidebarMenu>
               {authors?.map(({ author, unseen }) => (
                 <SidebarMenuItem key={author}>
-                  <SidebarMenuButton isActive={selection.author === author} onClick={() => select({ author })}>
+                  <SidebarMenuButton isActive={selection.author === author} onClick={() => select({ author, label: unseen > 0 ? "none" : "" })}>
                     <span>{author}</span>
                   </SidebarMenuButton>
                   {unseen > 0 && <SidebarMenuBadge>{unseen}</SidebarMenuBadge>}

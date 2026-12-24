@@ -14,8 +14,10 @@ export function PostText({ post }: { post: Post }) {
     <Button
       variant="ghost"
       aria-expanded={open}
-      onClick={() => setOpen(!open)}
-      className="block h-auto w-full min-w-0 p-0 text-left font-normal whitespace-normal hover:bg-transparent"
+      onClick={() => {
+        if (!window.getSelection()?.toString()) setOpen(!open)
+      }}
+      className="block h-auto w-full min-w-0 p-0 text-left font-normal select-text whitespace-normal hover:bg-transparent"
     >
       <span className={cn("block whitespace-pre-line [overflow-wrap:anywhere]", clamp)}>
         {post.text || "(chỉ có ảnh hoặc video)"}
