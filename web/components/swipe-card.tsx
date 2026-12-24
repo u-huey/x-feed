@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { CheckIcon, XIcon } from "lucide-react"
 
 import { PostText } from "@/components/post-body"
 import { PostShell } from "@/components/post-shell"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 import type { Post } from "@/lib/api"
@@ -92,21 +92,8 @@ export function SwipeCard({
           drag === undefined ? `transform ${SWIPE_OUT_MS}ms ease-out` : "none",
       }}
     >
-      <Badge
-        aria-hidden
-        className="pointer-events-none absolute top-20 left-5 z-10 h-auto -rotate-12 px-4 py-1 text-3xl font-bold transition-none"
-        style={{ opacity: Math.max(0, offset / SWIPE_THRESHOLD_PX) }}
-      >
-        GIỮ
-      </Badge>
-      <Badge
-        aria-hidden
-        variant="destructive"
-        className="pointer-events-none absolute top-20 right-5 z-10 h-auto rotate-12 px-4 py-1 text-3xl font-bold transition-none"
-        style={{ opacity: Math.max(0, -offset / SWIPE_THRESHOLD_PX) }}
-      >
-        BỎ
-      </Badge>
+      <SwipeHint keep strength={offset / SWIPE_THRESHOLD_PX} />
+      <SwipeHint strength={-offset / SWIPE_THRESHOLD_PX} />
       <CardContent
         ref={measure}
         className={cn(
@@ -126,5 +113,29 @@ export function SwipeCard({
         Đọc hết
       </Button>
     </PostShell>
+  )
+}
+
+function SwipeHint({ keep, strength }: { keep?: boolean; strength: number }) {
+  const Icon = keep ? CheckIcon : XIcon
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/85 text-xl font-semibold",
+        keep ? "text-primary" : "text-destructive"
+      )}
+      style={{ opacity: Math.min(1, Math.max(0, strength)) }}
+    >
+      <span
+        className={cn(
+          "flex size-24 items-center justify-center rounded-full",
+          keep ? "bg-primary/15" : "bg-destructive/15"
+        )}
+      >
+        <Icon className="size-12" />
+      </span>
+      {keep ? "Giữ" : "Bỏ"}
+    </div>
   )
 }
