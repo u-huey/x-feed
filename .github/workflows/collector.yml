@@ -1,0 +1,25 @@
+name: collector
+
+on:
+  pull_request:
+    paths: [collector/**, .github/workflows/collector.yml]
+  push:
+    branches: [main]
+    paths: [collector/**, .github/workflows/collector.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  collector:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+      - run: bun test
