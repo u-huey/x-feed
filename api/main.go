@@ -22,9 +22,17 @@ func main() {
 	}
 	defer s.Close()
 
+	handler := server.New(s, token)
+	if dir := os.Getenv("XFEED_WEB"); dir != "" {
+		root := http.NewServeMux()
+		root.Handle("/api/", handler)
+		root.Handle("/", http.FileServer(http.Dir(dir)))
+		handler = root
+	}
+
 	httpServer := &http.Server{
 		Addr:              cmp.Or(os.Getenv("XFEED_ADDR"), "127.0.0.1:8080"),
-		Handler:           server.New(s, token),
+		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       time.Minute,
 	}
