@@ -120,6 +120,27 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByRole("dialog")).toBeHidden()
   })
 
+  test("danh sách người chỉ hiện 5, bấm mới xổ hết", async ({ page }, {
+    project,
+  }) => {
+    await page.route("**/api/authors", (route) =>
+      route.fulfill({
+        json: Array.from({ length: 12 }, (_, i) => ({
+          author: `nguoi${i}`,
+          unseen: 12 - i,
+        })),
+      })
+    )
+    await openFeed(page, project.name)
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    const names = page.getByRole("button", { name: /^nguoi/ })
+    await expect(names).toHaveCount(5)
+    await page.getByRole("button", { name: "Xem thêm 7 người" }).click()
+    await expect(names).toHaveCount(12)
+    await page.getByRole("button", { name: "Thu gọn" }).click()
+    await expect(names).toHaveCount(5)
+  })
+
   test.describe("cảm ứng", () => {
     test.use({ hasTouch: true })
 
