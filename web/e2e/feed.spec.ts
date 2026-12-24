@@ -120,7 +120,7 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByRole("dialog")).toBeHidden()
   })
 
-  test("danh sách người chỉ hiện 5, bấm mới xổ hết", async ({ page }, {
+  test("chọn người ở khung Người thì ra bài của họ", async ({ page }, {
     project,
   }) => {
     await page.route("**/api/authors", (route) =>
@@ -133,12 +133,17 @@ test.describe("điện thoại: vuốt thẻ", () => {
     )
     await openFeed(page, project.name)
     await page.getByRole("button", { name: "Toggle Sidebar" }).click()
-    const names = page.getByRole("button", { name: /^nguoi/ })
-    await expect(names).toHaveCount(5)
-    await page.getByRole("button", { name: "Xem thêm 7 người" }).click()
-    await expect(names).toHaveCount(12)
-    await page.getByRole("button", { name: "Thu gọn" }).click()
-    await expect(names).toHaveCount(5)
+    await page.getByRole("button", { name: "Người", exact: true }).click()
+    await expect(
+      page.getByRole("heading", { name: "Người · 12" })
+    ).toBeVisible()
+    await page.getByLabel("Tìm người").fill("nguoi11")
+    const asked = page.waitForRequest((request) =>
+      request.url().includes("author=nguoi11")
+    )
+    await page.getByRole("button", { name: /^nguoi11/ }).click()
+    await asked
+    await expect(page.getByLabel("Tìm người")).toBeHidden()
   })
 
   test.describe("cảm ứng", () => {

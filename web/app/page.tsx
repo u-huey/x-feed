@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { ClaudeBar } from "@/components/claude-bar"
 import { FilterBar } from "@/components/filter-bar"
 import { NewsList } from "@/components/news-list"
+import { PeopleList } from "@/components/people-list"
 import { PostFeed } from "@/components/post-feed"
 import { RunStatus } from "@/components/run-status"
 import {
@@ -36,11 +37,7 @@ export default function Page() {
 
   return (
     <SidebarProvider open={open ?? wide} onOpenChange={setOpen}>
-      <AppSidebar
-        authors={authors}
-        selection={selection}
-        onSelect={setSelection}
-      />
+      <AppSidebar selection={selection} onSelect={setSelection} />
       <SidebarInset className="min-w-0 [@media(min-height:520px)]:has-data-deck:h-dvh">
         <header className="flex items-center gap-2 border-b p-2">
           <SidebarTrigger className="size-11 md:size-9" />
@@ -48,6 +45,19 @@ export default function Page() {
         </header>
         {selection.news ? (
           <NewsList />
+        ) : selection.people ? (
+          <PeopleList
+            authors={authors}
+            onPick={({ author, unseen }) =>
+              setSelection((current) => ({
+                ...current,
+                people: false,
+                author,
+                label: unseen > 0 ? "none" : "",
+                page: 1,
+              }))
+            }
+          />
         ) : (
           <>
             <FilterBar

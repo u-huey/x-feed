@@ -27,9 +27,19 @@ export type Selection = {
   type: string
   range: string
   news: boolean
+  people: boolean
 }
 
-export const initialSelection: Selection = { label: "none", author: "", page: 1, q: "", type: "", range: "", news: false }
+export const initialSelection: Selection = {
+  label: "none",
+  author: "",
+  page: 1,
+  q: "",
+  type: "",
+  range: "",
+  news: false,
+  people: false,
+}
 
 export function postsUrl(selection: Selection, now: number) {
   const hours = ranges.find((range) => range.value === selection.range)?.hours
