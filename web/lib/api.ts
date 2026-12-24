@@ -7,6 +7,8 @@ export type Post = {
   posted_at: string
   reposted_by: string | null
   likes: number
+  links: string[]
+  truncated: boolean
   label: "keep" | "drop" | null
 }
 

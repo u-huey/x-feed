@@ -4,8 +4,12 @@ import * as React from "react"
 import { CheckIcon, Undo2Icon, XIcon } from "lucide-react"
 
 import { OpenPost } from "@/components/open-post"
+import { PostText } from "@/components/post-body"
+import { PostDetail } from "@/components/post-detail"
+import { PostShell } from "@/components/post-shell"
 import { SWIPE_OUT_MS, SwipeCard } from "@/components/swipe-card"
 import { Button } from "@/components/ui/button"
+import { CardContent } from "@/components/ui/card"
 import {
   Empty,
   EmptyDescription,
@@ -13,6 +17,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useDetail } from "@/hooks/use-detail"
 import type { Marking } from "@/hooks/use-marking"
 import type { Post } from "@/lib/api"
 
@@ -27,8 +32,11 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
   const [history, setHistory] = React.useState<Post[]>([])
   const [leaving, setLeaving] = React.useState(0)
   const [current, setCurrent] = React.useState<string>()
+  const detail = useDetail()
+  const [refocus, setRefocus] = React.useState(false)
   const queue = posts.filter((post) => !marking.labelOf(post))
   const post = queue.find((item) => item.id === current) ?? queue[0]
+  const next = queue.find((item) => item.id !== post?.id)
   const left = total - (posts.length - queue.length)
   const drained = !post && left > 0 && !marking.saving
   const reload = React.useEffectEvent(onReload)
@@ -37,12 +45,13 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
     if (drained) reload()
   }, [drained])
 
-  const decide = (keep: boolean) => {
+  const decide = (keep: boolean, fromDetail = false) => {
     if (!post || leaving) return
+    setRefocus(fromDetail)
     setLeaving(keep ? 1 : -1)
     setTimeout(() => {
       setLeaving(0)
-      setCurrent(queue.find((item) => item.id !== post.id)?.id)
+      setCurrent(next?.id)
       setHistory((all) => [...all, post])
       marking.mark(post, keep ? "keep" : "drop").then((saved) => {
         if (!saved) setHistory((all) => all.filter((item) => item !== post))
@@ -66,13 +75,26 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
       data-deck
       className="flex min-h-0 flex-1 flex-col gap-4 overflow-x-clip"
     >
-      <div aria-live="polite" className="flex min-h-0 flex-1 flex-col">
+      <div aria-live="polite" className="relative flex min-h-0 flex-1 flex-col">
+        {post && next && (
+          <div aria-hidden inert className="absolute inset-0 flex scale-95">
+            <PostShell post={next} face className="min-h-0 flex-1">
+              <CardContent className="mt-4 min-h-0 overflow-hidden text-lg">
+                <PostText post={next} />
+              </CardContent>
+            </PostShell>
+          </div>
+        )}
         {post && (
           <SwipeCard
             key={post.id}
             post={post}
             leaving={leaving}
-            onSwipe={decide}
+            onSwipe={(keep) => decide(keep)}
+            onOpen={() => {
+              if (!leaving) detail.show(post)
+            }}
+            autoFocus={refocus}
           />
         )}
         {!post && left > 0 && <Skeleton className="flex-1" />}
@@ -119,6 +141,16 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
           </>
         )}
       </div>
+      <PostDetail
+        post={detail.post}
+        label={null}
+        open={detail.open}
+        onClose={detail.close}
+        onDecide={(target, label) => {
+          detail.close()
+          if (target.id === post?.id) decide(label === "keep", true)
+        }}
+      />
     </div>
   )
 }

@@ -72,9 +72,14 @@ export function PostFeed({ selection, onSaved, onPage }: Props) {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
-      <h1 className="text-lg font-semibold">
+      <h1 className="text-xl font-semibold tracking-tight">
         {title}
-        {data && <span className="text-muted-foreground"> · {total}</span>}
+        {data && (
+          <span className="text-sm font-normal text-subtle-foreground tabular-nums">
+            {" "}
+            · {total}
+          </span>
+        )}
       </h1>
       {marking.error && (
         <p role="alert" className="text-sm text-destructive">

@@ -1,16 +1,46 @@
 import type { Post } from "@/lib/api"
 import { formatCount, formatWhen } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-export function PostBody({ post }: { post: Post }) {
+export function PostByline({ post }: { post: Post }) {
   return (
-    <span className="flex min-w-0 flex-col gap-2 [overflow-wrap:anywhere]">
-      <span className="text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">{post.author}</span> · {formatWhen(post.posted_at)} · ♥{" "}
-        {formatCount(post.likes)}
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+      <span className="text-sm font-semibold text-foreground">
+        {post.author}
       </span>
-      <span className="whitespace-pre-line">{post.text || "(chỉ có ảnh hoặc video)"}</span>
-      {post.quoted && <span className="border-l-2 pl-3 text-sm text-muted-foreground">{post.quoted}</span>}
-      {post.reposted_by && <span className="text-sm text-muted-foreground">↻ {post.reposted_by} đăng lại</span>}
+      <span className="text-xs text-subtle-foreground tabular-nums">
+        {formatWhen(post.posted_at)} · ♥ {formatCount(post.likes)}
+      </span>
+      {post.reposted_by && (
+        <span className="text-xs text-subtle-foreground">
+          ↻ {post.reposted_by} đăng lại
+        </span>
+      )}
+    </span>
+  )
+}
+
+export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
+      <span
+        className={cn(
+          "leading-relaxed whitespace-pre-line",
+          clamp && "line-clamp-8"
+        )}
+      >
+        {post.text || "(chỉ có ảnh hoặc video)"}
+      </span>
+      {post.quoted && (
+        <span
+          className={cn(
+            "rounded-md border p-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground",
+            clamp && "line-clamp-4"
+          )}
+        >
+          {post.quoted}
+        </span>
+      )}
     </span>
   )
 }

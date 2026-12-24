@@ -19,7 +19,7 @@ export function ClaudeBar({ version }: { version: number }) {
     )
 
   return (
-    <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-card p-3 md:px-4">
+    <footer className="sticky bottom-3 mx-3 mb-3 flex items-center justify-between gap-3 rounded-xl bg-popover p-2 pl-4 shadow-lg ring-1 ring-foreground/10">
       <span className="text-sm text-muted-foreground">
         {current?.ok === false ? "Không copy được" : `Đã giữ ${posts.length}`}
       </span>

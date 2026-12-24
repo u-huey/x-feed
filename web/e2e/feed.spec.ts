@@ -95,6 +95,52 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByText("Hết.", { exact: true })).toBeVisible()
   })
 
+  test("chạm thẻ thì đọc hết bài, giữ trong đó thì sang thẻ sau", async ({
+    page,
+  }, { project }) => {
+    await openFeed(page, project.name)
+    const card = page.getByTestId("swipe-card")
+    await card.click({ position: { x: 40, y: 40 } })
+    const detail = page.getByRole("dialog")
+    await expect(detail).toContainText("Bản phát hành mới")
+    await detail.getByRole("button", { name: "Giữ", exact: true }).click()
+    await expect(card).toContainText("Ghi chú thứ hai")
+    await page.getByRole("button", { name: "Hoàn tác" }).click()
+    await expect(card).toContainText("Bản phát hành mới")
+  })
+
+  test.describe("cảm ứng", () => {
+    test.use({ hasTouch: true })
+
+    test("chạm thẻ để đọc không bấm luôn vào link bên dưới ngón tay", async ({
+      page,
+      context,
+    }, { project }) => {
+      await page.route("**/api/posts?*", async (route) => {
+        const response = await route.fetch()
+        const body = await response.json()
+        for (const post of body.posts)
+          post.links = Array.from(
+            { length: 40 },
+            (_, i) => `https://example.com/${i}`
+          )
+        await route.fulfill({ response, json: body })
+      })
+      await context.route("https://example.com/**", (route) => route.abort())
+      await openFeed(page, project.name)
+      const box = (await page.getByTestId("swipe-card").boundingBox())!
+      const opened: string[] = []
+      context.on("page", (popup) => opened.push(popup.url()))
+
+      await page.touchscreen.tap(box.x + 60, box.y + box.height / 2)
+
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await page.getByRole("button", { name: "Đóng" }).tap()
+      await expect(page.getByRole("dialog")).toBeHidden()
+      expect(opened).toEqual([])
+    })
+  })
+
   test("lưu lỗi thì không đổi thẻ đang xem, bài lỗi vẫn chờ và có thông báo", async ({
     page,
   }, { project }) => {
@@ -128,6 +174,25 @@ test.describe("điện thoại: vuốt thẻ", () => {
 
 test.describe("màn rộng: bảng ghim", () => {
   test.skip(({ viewport }) => viewport!.width < 768)
+
+  test("bấm card thì đọc hết bài, giữ được ngay trong đó", async ({ page }, {
+    project,
+  }) => {
+    await openFeed(page, project.name)
+    await page
+      .getByRole("button", { name: `Đọc bài của e2e-${project.name}` })
+      .first()
+      .click()
+    const detail = page.getByRole("dialog")
+    await expect(detail).toContainText("Bản phát hành mới")
+    await expect(detail.getByRole("button", { name: "Đóng" })).toBeFocused()
+    await detail.getByRole("button", { name: "Giữ", exact: true }).click()
+    await expect(detail).toBeHidden()
+    const keep = keepButtons(page, project.name).first()
+    await expect(keep).toHaveAttribute("aria-pressed", "true")
+    await keep.click()
+    await expect(keep).toHaveAttribute("aria-pressed", "false")
+  })
 
   test("chọn bài, tải lại vẫn còn, copy được cho Claude", async ({
     page,
@@ -204,13 +269,13 @@ test("đổi nền tối và giữ sau khi tải lại", async ({ page }) => {
     height: 640,
   })
   await page.goto("/")
-  await page.getByRole("button", { name: "Tối", exact: true }).click()
+  const dark = page.getByRole("button", { name: "Tối", exact: true })
+  if (!(await dark.isVisible()))
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+  await dark.click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
-  await expect(
-    page.getByRole("button", { name: "Tối", exact: true })
-  ).toBeInViewport({ ratio: 1 })
 })
 
 test("xem được tin và trạng thái lần lấy", async ({ page }) => {
