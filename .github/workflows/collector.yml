@@ -21,5 +21,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
+      - run: |
+          curl -fsSLo /tmp/xh.tar.gz https://github.com/ducaale/xh/releases/download/v0.26.3/xh-v0.26.3-x86_64-unknown-linux-musl.tar.gz
+          echo "cbbf53bd76007d57d95e4bed8ba7fb3b7fcec22af4bdfc1ff119cd5de351e74f  /tmp/xh.tar.gz" | sha256sum -c
+          sudo tar -xzf /tmp/xh.tar.gz -C /usr/local/bin --strip-components=1 --wildcards '*/xh'
       - run: bun install --frozen-lockfile
       - run: bun test
