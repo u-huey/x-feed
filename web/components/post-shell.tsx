@@ -24,7 +24,7 @@ export function PostShell({
     <Card
       className={cn(
         "gap-0 bg-tray py-0",
-        picked && "bg-primary/20 ring-primary",
+        picked && "bg-primary/5 ring-primary",
         className
       )}
       {...props}

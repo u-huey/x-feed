@@ -109,6 +109,38 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(card).toContainText("Bản phát hành mới")
   })
 
+  test.describe("cảm ứng", () => {
+    test.use({ hasTouch: true })
+
+    test("chạm thẻ để đọc không bấm luôn vào link bên dưới ngón tay", async ({
+      page,
+      context,
+    }, { project }) => {
+      await page.route("**/api/posts?*", async (route) => {
+        const response = await route.fetch()
+        const body = await response.json()
+        for (const post of body.posts)
+          post.links = Array.from(
+            { length: 40 },
+            (_, i) => `https://example.com/${i}`
+          )
+        await route.fulfill({ response, json: body })
+      })
+      await context.route("https://example.com/**", (route) => route.abort())
+      await openFeed(page, project.name)
+      const box = (await page.getByTestId("swipe-card").boundingBox())!
+      const opened: string[] = []
+      context.on("page", (popup) => opened.push(popup.url()))
+
+      await page.touchscreen.tap(box.x + 60, box.y + box.height / 2)
+
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await page.getByRole("button", { name: "Đóng" }).tap()
+      await expect(page.getByRole("dialog")).toBeHidden()
+      expect(opened).toEqual([])
+    })
+  })
+
   test("lưu lỗi thì không đổi thẻ đang xem, bài lỗi vẫn chờ và có thông báo", async ({
     page,
   }, { project }) => {

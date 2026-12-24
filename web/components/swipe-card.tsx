@@ -37,6 +37,7 @@ export function SwipeCard({
     y: number
     moved: boolean
   }>(null)
+  const tapped = React.useRef(false)
   const [clipped, setClipped] = React.useState(false)
   const measure = React.useCallback((node: HTMLDivElement) => {
     const observer = new ResizeObserver(() =>
@@ -57,7 +58,12 @@ export function SwipeCard({
       post={post}
       face
       data-testid="swipe-card"
+      onClick={() => {
+        if (tapped.current) onOpen()
+        tapped.current = false
+      }}
       onPointerDown={(event) => {
+        tapped.current = false
         if (!event.isPrimary || event.button !== 0) return
         if ((event.target as Element).closest("button")) return
         start.current = {
@@ -82,7 +88,7 @@ export function SwipeCard({
         const distance = event.clientX - from.x
         reset()
         if (Math.abs(distance) > SWIPE_THRESHOLD_PX) onSwipe(distance > 0)
-        else if (!from.moved) onOpen()
+        else tapped.current = !from.moved
       }}
       onPointerCancel={reset}
       className="relative min-h-40 flex-1 touch-pan-y text-lg shadow-lg select-none"
