@@ -19,6 +19,9 @@ test.beforeEach(async ({ request }, { project }) => {
     },
   })
   expect(response.status()).toBe(204)
+  for (const number of [1, 2]) {
+    await request.patch(`/api/posts/${author}-${number}`, { data: { label: null } })
+  }
 })
 
 async function openView(page: Page, name: string) {
@@ -27,47 +30,113 @@ async function openView(page: Page, name: string) {
   await item.click()
 }
 
+async function openFeed(page: Page, project: string) {
+  await page.goto("/")
+  const searched = page.waitForResponse((response) => response.url().includes(`q=e2e-${project}`))
+  await page.getByLabel("Tìm trong bài").fill(`e2e-${project}`)
+  await searched
+  await expect(page.getByRole("heading", { name: "Chưa xem · 2" })).toBeVisible()
+}
+
 const keepButtons = (page: Page, project: string) =>
   page.getByRole("button", { name: `Giữ bài của e2e-${project}`, exact: true })
+
+const patched = (page: Page) => page.waitForResponse((response) => response.request().method() === "PATCH")
 
 test.afterEach(async ({ page }) => {
   const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(overflows).toBe(false)
 })
 
-test("giữ một bài, tải lại vẫn còn, bỏ đánh dấu được", async ({ page }, { project }) => {
-  await page.goto("/")
-  await expect(keepButtons(page, project.name)).toHaveCount(2)
+test.describe("điện thoại: vuốt thẻ", () => {
+  test.skip(({ viewport }) => viewport!.width >= 768)
 
-  const saved = page.waitForResponse((response) => response.request().method() === "PATCH")
-  await keepButtons(page, project.name).first().click()
-  expect((await saved).status()).toBe(204)
-  await expect(keepButtons(page, project.name)).toHaveCount(1)
+  test("vuốt phải để giữ, hoàn tác được, hết thẻ thì báo Hết", async ({ page }, { project }) => {
+    await openFeed(page, project.name)
+    const card = page.getByTestId("swipe-card")
+    await expect(card).toContainText("Bản phát hành mới")
 
-  await page.reload()
-  await expect(keepButtons(page, project.name)).toHaveCount(1)
-  await openView(page, "Đã giữ")
-  await expect(keepButtons(page, project.name)).toHaveCount(1)
+    const box = (await card.boundingBox())!
+    const saved = patched(page)
+    await page.mouse.move(box.x + 40, box.y + 40)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 240, box.y + 40, { steps: 8 })
+    await page.mouse.up()
+    expect((await saved).status()).toBe(204)
+    await expect(card).toContainText("Ghi chú thứ hai")
 
-  await keepButtons(page, project.name).click()
-  await expect(keepButtons(page, project.name)).toHaveCount(0)
-  await openView(page, "Chưa xem")
-  await expect(keepButtons(page, project.name)).toHaveCount(2)
+    await page.getByRole("button", { name: "Hoàn tác" }).click()
+    await expect(card).toContainText("Bản phát hành mới")
+
+    await page.getByRole("button", { name: `Bỏ bài của e2e-${project.name}` }).click()
+    await expect(card).toContainText("Ghi chú thứ hai")
+    await page.getByRole("button", { name: `Bỏ bài của e2e-${project.name}` }).click()
+    await expect(page.getByText("Hết.", { exact: true })).toBeVisible()
+  })
+
+  test("lưu lỗi thì thẻ quay lại và có thông báo", async ({ page }, { project }) => {
+    await openFeed(page, project.name)
+    await page.route("**/api/posts/*", (route) => route.fulfill({ status: 500 }))
+    await keepButtons(page, project.name).click()
+    await expect(page.getByRole("alert").filter({ hasText: "Không lưu được" })).toBeVisible()
+    await expect(page.getByTestId("swipe-card")).toContainText("Bản phát hành mới")
+  })
 })
 
-test("lưu lỗi thì bài quay lại và có thông báo", async ({ page }, { project }) => {
-  await page.route("**/api/posts/*", (route) => route.fulfill({ status: 500 }))
-  await page.goto("/")
-  await keepButtons(page, project.name).first().click()
-  await expect(page.getByRole("alert").filter({ hasText: "Không lưu được" })).toBeVisible()
-  await expect(keepButtons(page, project.name)).toHaveCount(2)
+test.describe("màn rộng: bảng ghim", () => {
+  test.skip(({ viewport }) => viewport!.width < 768)
+
+  test("chọn bài, tải lại vẫn còn, copy được cho Claude", async ({ page, context }, { project }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    await openFeed(page, project.name)
+    const tile = keepButtons(page, project.name).first()
+    const saved = patched(page)
+    await tile.click()
+    expect((await saved).status()).toBe(204)
+    await expect(tile).toHaveAttribute("aria-pressed", "true")
+
+    await page.getByRole("button", { name: /Copy \d+ bài cho Claude/ }).click()
+    await expect(page.getByRole("button", { name: "Đã copy" })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`e2e-${project.name}`)
+
+    await page.reload()
+    await openView(page, "Đã giữ")
+    await expect(keepButtons(page, project.name)).toHaveCount(1)
+    await keepButtons(page, project.name).click()
+    await expect(keepButtons(page, project.name)).toHaveAttribute("aria-pressed", "false")
+  })
+
+  test("bỏ phần còn lại thì chỉ giữ bài đã chọn", async ({ page }, { project }) => {
+    await openFeed(page, project.name)
+    await keepButtons(page, project.name).first().click()
+    await page.getByRole("button", { name: "Bỏ 1 bài chưa chọn" }).click()
+    await expect(keepButtons(page, project.name)).toHaveCount(0)
+    await openView(page, "Đã giữ")
+    await expect(keepButtons(page, project.name)).toHaveCount(1)
+    await keepButtons(page, project.name).click()
+  })
+
+  test("lưu lỗi thì bỏ chọn và có thông báo", async ({ page }, { project }) => {
+    await openFeed(page, project.name)
+    await page.route("**/api/posts/*", (route) => route.fulfill({ status: 500 }))
+    await keepButtons(page, project.name).first().click()
+    await expect(page.getByRole("alert").filter({ hasText: "Không lưu được" })).toBeVisible()
+    await expect(keepButtons(page, project.name).first()).toHaveAttribute("aria-pressed", "false")
+  })
 })
 
 test("tìm được chữ có dấu, không phân biệt hoa thường", async ({ page }, { project }) => {
-  await page.goto("/")
-  await expect(keepButtons(page, project.name)).toHaveCount(2)
+  await openFeed(page, project.name)
   await page.getByLabel("Tìm trong bài").fill(`PHÁT HÀNH MỚI ${project.name}`)
-  await expect(keepButtons(page, project.name)).toHaveCount(1)
+  await expect(page.getByRole("heading", { name: "Chưa xem · 1" })).toBeVisible()
+})
+
+test("đổi nền tối và giữ sau khi tải lại", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Tối", exact: true }).click()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/dark/)
 })
 
 test("xem được tin và trạng thái lần lấy", async ({ page }) => {

@@ -1,0 +1,71 @@
+"use client"
+
+import * as React from "react"
+import { CheckIcon, Undo2Icon, XIcon } from "lucide-react"
+
+import { OpenPost } from "@/components/open-post"
+import { SwipeCard } from "@/components/swipe-card"
+import { Button } from "@/components/ui/button"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import type { Marking } from "@/hooks/use-marking"
+import type { Post } from "@/lib/api"
+
+type Props = { posts: Post[]; total: number; marking: Marking; onReload: () => void }
+
+export function PostDeck({ posts, total, marking, onReload }: Props) {
+  const [history, setHistory] = React.useState<Post[]>([])
+  const [leaving, setLeaving] = React.useState(0)
+  const queue = posts.filter((post) => !marking.labelOf(post))
+  const post = queue[0]
+  const left = total - (posts.length - queue.length)
+
+  const decide = (keep: boolean) => {
+    if (!post || leaving) return
+    setLeaving(keep ? 1 : -1)
+    setTimeout(() => {
+      setLeaving(0)
+      setHistory((all) => [...all, post])
+      marking.mark(post, keep ? "keep" : "drop").then(() => {
+        if (queue.length === 1 && left > 1) onReload()
+      })
+    }, 160)
+  }
+
+  const undo = () => {
+    const last = history.at(-1)
+    if (!last) return
+    setHistory((all) => all.slice(0, -1))
+    marking.mark(last, null).then(onReload)
+  }
+
+  return (
+    <div className="flex flex-col gap-4 overflow-x-clip">
+      {post ? (
+        <SwipeCard key={post.id} post={post} leaving={leaving} onSwipe={decide} />
+      ) : (
+        <Empty className="h-[58svh]">
+          <EmptyHeader>
+            <EmptyTitle>Hết.</EmptyTitle>
+            <EmptyDescription>Không còn bài chưa xem. Đóng lại đi.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+      <div className="flex items-center justify-center gap-6">
+        <Button variant="ghost" size="icon" className="size-11" aria-label="Hoàn tác" disabled={!history.length} onClick={undo}>
+          <Undo2Icon />
+        </Button>
+        {post && (
+          <>
+            <Button variant="outline" className="size-16 rounded-full bg-card" aria-label={`Bỏ bài của ${post.author}`} onClick={() => decide(false)}>
+              <XIcon className="size-6" />
+            </Button>
+            <Button className="size-16 rounded-full" aria-label={`Giữ bài của ${post.author}`} onClick={() => decide(true)}>
+              <CheckIcon className="size-6" />
+            </Button>
+            <OpenPost post={post} />
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
