@@ -1,10 +1,10 @@
 [Unit]
-Description=x-feed mỗi 3 tiếng
+Description=x-feed cách 4 đến 5 tiếng
 
 [Timer]
-OnCalendar=00/3:00
-Persistent=true
-RandomizedDelaySec=45min
+OnStartupSec=5min
+OnUnitActiveSec=4h
+RandomizedDelaySec=1h
 
 [Install]
 WantedBy=timers.target
