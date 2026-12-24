@@ -1,5 +1,7 @@
 "use client"
 
+import { NewspaperIcon } from "lucide-react"
+
 import {
   Sidebar,
   SidebarContent,
@@ -25,7 +27,7 @@ type Props = {
 export function AppSidebar({ authors, selection, onSelect }: Props) {
   const { setOpenMobile } = useSidebar()
   const select = (next: Partial<Selection>) => {
-    onSelect({ ...selection, ...next, page: 1 })
+    onSelect({ ...selection, news: false, ...next, page: 1 })
     setOpenMobile(false)
   }
 
@@ -40,7 +42,7 @@ export function AppSidebar({ authors, selection, onSelect }: Props) {
                 <SidebarMenuItem key={view.title}>
                   <SidebarMenuButton
                     tooltip={view.title}
-                    isActive={selection.label === view.label && !selection.author}
+                    isActive={!selection.news && selection.label === view.label && !selection.author}
                     onClick={() => select({ label: view.label, author: "" })}
                   >
                     <view.icon />
@@ -48,6 +50,12 @@ export function AppSidebar({ authors, selection, onSelect }: Props) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Today's News" isActive={selection.news} onClick={() => select({ news: true, author: "" })}>
+                  <NewspaperIcon />
+                  <span>Today&apos;s News</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -57,7 +65,7 @@ export function AppSidebar({ authors, selection, onSelect }: Props) {
             <SidebarMenu>
               {authors.map(({ author, unseen }) => (
                 <SidebarMenuItem key={author}>
-                  <SidebarMenuButton isActive={selection.author === author} onClick={() => select({ author, label: unseen > 0 ? "none" : "" })}>
+                  <SidebarMenuButton isActive={!selection.news && selection.author === author} onClick={() => select({ author, label: unseen > 0 ? "none" : "" })}>
                     <span>{author}</span>
                   </SidebarMenuButton>
                   {unseen > 0 && <SidebarMenuBadge>{unseen}</SidebarMenuBadge>}
