@@ -4,23 +4,31 @@ import { cn } from "@/lib/utils"
 
 export function PostByline({ post }: { post: Post }) {
   return (
-    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-      <span className="text-sm font-semibold text-foreground">
-        {post.author}
-      </span>
-      <span className="text-xs text-subtle-foreground tabular-nums">
-        {formatWhen(post.posted_at)} · ♥ {formatCount(post.likes)}
-      </span>
+    <span className="flex min-w-0 flex-1 flex-col leading-tight">
       {post.reposted_by && (
-        <span className="text-xs text-subtle-foreground">
+        <span className="truncate text-xs text-subtle-foreground">
           ↻ {post.reposted_by} đăng lại
         </span>
       )}
+      <span className="truncate text-sm font-semibold text-foreground">
+        {post.author}
+      </span>
+      <span className="truncate text-xs text-subtle-foreground tabular-nums">
+        {formatWhen(post.posted_at)} · ♥ {formatCount(post.likes)}
+      </span>
     </span>
   )
 }
 
-export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
+export function PostText({
+  post,
+  clamp,
+  children,
+}: {
+  post: Post
+  clamp?: boolean
+  children?: React.ReactNode
+}) {
   return (
     <span className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
       <span
@@ -29,7 +37,7 @@ export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
           clamp && "line-clamp-8"
         )}
       >
-        {post.text || "(chỉ có ảnh hoặc video)"}
+        {children ?? (post.text || "(chỉ có ảnh hoặc video)")}
       </span>
       {post.quoted && (
         <span

@@ -33,7 +33,23 @@ export function PostWall({
               <PostShell
                 post={post}
                 picked={picked}
-                className={cn(label === "drop" && "opacity-50")}
+                actions={<OpenPost post={post} />}
+                footer={
+                  <Button
+                    variant={picked ? "default" : "outline"}
+                    className="h-11 md:h-9"
+                    aria-pressed={picked}
+                    aria-label={`Giữ bài của ${post.author}`}
+                    onClick={() => marking.mark(post, picked ? null : "keep")}
+                  >
+                    {picked ? <CheckIcon /> : <PlusIcon />}
+                    {picked ? "Đã giữ" : "Giữ"}
+                  </Button>
+                }
+                className={cn(
+                  "*:data-[slot=card]:transition-colors *:data-[slot=card]:hover:bg-card-hover",
+                  label === "drop" && "opacity-50"
+                )}
               >
                 <CardContent className="px-0">
                   <Button
@@ -43,7 +59,7 @@ export function PostWall({
                     onClick={() => {
                       if (!window.getSelection()?.toString()) detail.show(post)
                     }}
-                    className="block h-auto w-full rounded-none p-4 text-left text-base font-normal whitespace-normal select-text"
+                    className="block h-auto w-full rounded-none p-4 text-left text-base font-normal whitespace-normal select-text hover:bg-transparent dark:hover:bg-transparent"
                   >
                     <span
                       id={`post-${post.id}`}
@@ -56,19 +72,6 @@ export function PostWall({
                     </span>
                   </Button>
                 </CardContent>
-                <div className="flex items-center justify-between px-2 pb-2">
-                  <Button
-                    variant={picked ? "default" : "ghost"}
-                    className="h-11 md:h-9"
-                    aria-pressed={picked}
-                    aria-label={`Giữ bài của ${post.author}`}
-                    onClick={() => marking.mark(post, picked ? null : "keep")}
-                  >
-                    {picked ? <CheckIcon /> : <PlusIcon />}
-                    {picked ? "Đã giữ" : "Giữ"}
-                  </Button>
-                  <OpenPost post={post} />
-                </div>
               </PostShell>
             </li>
           )
