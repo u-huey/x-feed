@@ -35,18 +35,22 @@ for (let idle = 0; posts.size < LIMIT && idle < IDLE_ROUNDS; ) {
 if (posts.size === 0) throw new Error('không lấy được bài nào');
 
 const errors = [];
+let failuresInRow = 0;
 const news = await page.locator('[data-testid^="news_sidebar_article_"]').evaluateAll(readNews);
 if (news.length === 0) errors.push('không đọc được Today\'s News');
 
 const cut = [...posts.values()].slice(0, LIMIT).filter((entry) => entry.truncated);
 for (const post of cut.slice(0, FULL_TEXT_LIMIT)) {
+  if (failuresInRow === 3) break;
   try {
     await withTab(post.url, async (detail) => {
       await detail.locator(POST).first().waitFor({ timeout: 20000 });
       const full = (await detail.locator(POST).evaluateAll(readPosts)).find((entry) => entry.id === post.id);
       if (full?.text.length > post.text.length) Object.assign(post, { text: full.text, truncated: false });
     });
+    failuresInRow = 0;
   } catch (error) {
+    failuresInRow++;
     errors.push(`${post.url}: ${error.message}`);
   }
 }
