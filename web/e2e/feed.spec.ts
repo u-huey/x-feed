@@ -65,6 +65,7 @@ test("lưu lỗi thì bài quay lại và có thông báo", async ({ page }, { p
 
 test("tìm được chữ có dấu, không phân biệt hoa thường", async ({ page }, { project }) => {
   await page.goto("/")
+  await expect(keepButtons(page, project.name)).toHaveCount(2)
   await page.getByLabel("Tìm trong bài").fill(`PHÁT HÀNH MỚI ${project.name}`)
   await expect(keepButtons(page, project.name)).toHaveCount(1)
 })
