@@ -6,11 +6,13 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApi } from "@/hooks/use-api"
+import { useNow } from "@/hooks/use-now"
 import type { NewsItem } from "@/lib/api"
 import { newsUrl } from "@/lib/news"
 
 export function NewsList() {
-  const { data, error, loading } = useApi<NewsItem[]>("/api/news")
+  const now = useNow(60_000)
+  const { data, error, loading } = useApi<NewsItem[]>("/api/news", now)
 
   return (
     <section className="flex min-w-0 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
