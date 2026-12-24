@@ -28,9 +28,9 @@ export function RunStatus() {
 
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="ghost" className="ml-auto h-11 min-w-0 md:h-9" />}>
+      <PopoverTrigger render={<Button variant="ghost" className="ml-auto h-11 min-w-0 shrink md:h-9" />}>
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", status.broken ? "bg-destructive" : "bg-primary")} />
-        <span className={cn("truncate", status.broken ? "text-destructive" : "text-muted-foreground")}>{status.summary}</span>
+        <span className={cn("min-w-0 truncate", status.broken ? "text-destructive" : "text-muted-foreground")}>{status.summary}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-80 overflow-y-auto whitespace-pre-line [overflow-wrap:anywhere]">
         {status.detail}
