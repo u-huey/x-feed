@@ -47,3 +47,9 @@ test('bài bị cắt được đánh dấu để lấy lại đủ chữ', () =
 
   expect(post.truncated).toBe(true);
 });
+
+test('emoji và xuống dòng không bị mất', () => {
+  const [post] = read(`<article>${stamp('mai', 15)}<div data-testid="tweetText"><span>ra mắt </span><img alt="🚀"><br><span>hôm nay</span></div></article>`);
+
+  expect(post.text).toBe('ra mắt 🚀\nhôm nay');
+});

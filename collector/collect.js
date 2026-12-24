@@ -1,6 +1,6 @@
 const LIMIT = 100;
 const IDLE_ROUNDS = 5;
-const FULL_TEXT_LIMIT = 15;
+const FULL_TEXT_LIMIT = 30;
 const POST = 'article[data-testid="tweet"]';
 
 const page = await openTab('https://x.com/home', { background: false });
@@ -34,14 +34,24 @@ for (let idle = 0; posts.size < LIMIT && idle < IDLE_ROUNDS; ) {
 }
 if (posts.size === 0) throw new Error('không lấy được bài nào');
 
+const errors = [];
 const news = await page.locator('[data-testid^="news_sidebar_article_"]').evaluateAll(readNews);
+if (news.length === 0) errors.push('không đọc được Today\'s News');
 
-for (const post of [...posts.values()].filter((entry) => entry.truncated).slice(0, FULL_TEXT_LIMIT)) {
-  await withTab(post.url, async (detail) => {
-    await detail.locator(POST).first().waitFor({ timeout: 20000 });
-    const full = (await detail.locator(POST).evaluateAll(readPosts)).find((entry) => entry.id === post.id);
-    if (full?.text.length > post.text.length) Object.assign(post, { text: full.text, truncated: false });
-  });
+const cut = [...posts.values()].slice(0, LIMIT).filter((entry) => entry.truncated);
+for (const post of cut.slice(0, FULL_TEXT_LIMIT)) {
+  try {
+    await withTab(post.url, async (detail) => {
+      await detail.locator(POST).first().waitFor({ timeout: 20000 });
+      const full = (await detail.locator(POST).evaluateAll(readPosts)).find((entry) => entry.id === post.id);
+      if (full?.text.length > post.text.length) Object.assign(post, { text: full.text, truncated: false });
+    });
+  } catch (error) {
+    errors.push(`${post.url}: ${error.message}`);
+  }
 }
+const stillCut = cut.filter((entry) => entry.truncated).length;
+if (stillCut > 0) errors.push(`${stillCut} bài còn bị cắt`);
+console.log(`bài bị cắt: ${cut.length}, còn lại: ${stillCut}`);
 
-return { posts: [...posts.values()].slice(0, LIMIT), news };
+return { posts: [...posts.values()].slice(0, LIMIT), news, errors };
