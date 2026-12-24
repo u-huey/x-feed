@@ -33,7 +33,10 @@ export function PostWall({
               <PostShell
                 post={post}
                 picked={picked}
-                className={cn(label === "drop" && "opacity-50")}
+                className={cn(
+                  "*:data-[slot=card]:transition-colors *:data-[slot=card]:hover:bg-card-hover",
+                  label === "drop" && "opacity-50"
+                )}
               >
                 <CardContent className="px-0">
                   <Button
@@ -43,7 +46,7 @@ export function PostWall({
                     onClick={() => {
                       if (!window.getSelection()?.toString()) detail.show(post)
                     }}
-                    className="block h-auto w-full rounded-none p-4 text-left text-base font-normal whitespace-normal select-text"
+                    className="block h-auto w-full rounded-none p-4 text-left text-base font-normal whitespace-normal select-text hover:bg-transparent dark:hover:bg-transparent"
                   >
                     <span
                       id={`post-${post.id}`}

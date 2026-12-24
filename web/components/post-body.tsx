@@ -20,7 +20,15 @@ export function PostByline({ post }: { post: Post }) {
   )
 }
 
-export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
+export function PostText({
+  post,
+  clamp,
+  children,
+}: {
+  post: Post
+  clamp?: boolean
+  children?: React.ReactNode
+}) {
   return (
     <span className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
       <span
@@ -29,7 +37,7 @@ export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
           clamp && "line-clamp-8"
         )}
       >
-        {post.text || "(chỉ có ảnh hoặc video)"}
+        {children ?? (post.text || "(chỉ có ảnh hoặc video)")}
       </span>
       {post.quoted && (
         <span
