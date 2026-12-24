@@ -3,10 +3,11 @@
 import { CheckIcon, PlusIcon } from "lucide-react"
 
 import { OpenPost } from "@/components/open-post"
-import { PostByline, PostText } from "@/components/post-body"
+import { PostText } from "@/components/post-body"
 import { PostDetail } from "@/components/post-detail"
+import { PostShell } from "@/components/post-shell"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { CardContent } from "@/components/ui/card"
 import { useDetail } from "@/hooks/use-detail"
 import type { Marking } from "@/hooks/use-marking"
 import type { Post } from "@/lib/api"
@@ -29,12 +30,10 @@ export function PostWall({
           const picked = label === "keep"
           return (
             <li key={post.id} className="mb-3 break-inside-avoid">
-              <Card
-                className={cn(
-                  "gap-0 py-0",
-                  picked && "bg-primary/10 ring-primary dark:bg-primary/15",
-                  label === "drop" && "opacity-50"
-                )}
+              <PostShell
+                post={post}
+                picked={picked}
+                className={cn(label === "drop" && "opacity-50")}
               >
                 <CardContent className="px-0">
                   <Button
@@ -50,7 +49,6 @@ export function PostWall({
                       id={`post-${post.id}`}
                       className="flex flex-col gap-2"
                     >
-                      <PostByline post={post} />
                       <PostText post={post} clamp />
                       {label === "drop" && (
                         <span className="sr-only">đã bỏ</span>
@@ -71,7 +69,7 @@ export function PostWall({
                   </Button>
                   <OpenPost post={post} />
                 </div>
-              </Card>
+              </PostShell>
             </li>
           )
         })}

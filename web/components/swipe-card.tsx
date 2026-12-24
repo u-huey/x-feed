@@ -2,10 +2,12 @@
 
 import * as React from "react"
 
-import { PostByline, PostText } from "@/components/post-body"
+import { PostText } from "@/components/post-body"
+import { PostShell } from "@/components/post-shell"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { CardContent } from "@/components/ui/card"
 import type { Post } from "@/lib/api"
+import { cn } from "@/lib/utils"
 
 export const SWIPE_OUT_MS = 160
 const SWIPE_THRESHOLD_PX = 90
@@ -18,10 +20,30 @@ type Props = {
   leaving: number
   onSwipe: (keep: boolean) => void
   onOpen: () => void
+  autoFocus: boolean
 }
 
-export function SwipeCard({ post, leaving, onSwipe, onOpen }: Props) {
-  const start = React.useRef<{ pointer: number; x: number }>(null)
+export function SwipeCard({
+  post,
+  leaving,
+  onSwipe,
+  onOpen,
+  autoFocus,
+}: Props) {
+  const start = React.useRef<{
+    pointer: number
+    x: number
+    y: number
+    moved: boolean
+  }>(null)
+  const [clipped, setClipped] = React.useState(false)
+  const measure = React.useCallback((node: HTMLDivElement) => {
+    const observer = new ResizeObserver(() =>
+      setClipped(node.scrollHeight > node.clientHeight)
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   const [drag, setDrag] = React.useState<number>()
   const offset = leaving ? leaving * EXIT_DISTANCE_PX : (drag ?? 0)
   const reset = () => {
@@ -30,40 +52,62 @@ export function SwipeCard({ post, leaving, onSwipe, onOpen }: Props) {
   }
 
   return (
-    <Card
+    <PostShell
+      post={post}
       data-testid="swipe-card"
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return
         if ((event.target as Element).closest("button")) return
-        start.current = { pointer: event.pointerId, x: event.clientX }
+        start.current = {
+          pointer: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          moved: false,
+        }
         event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onPointerMove={(event) => {
-        if (start.current?.pointer === event.pointerId)
-          setDrag(event.clientX - start.current.x)
+        const from = start.current
+        if (from?.pointer !== event.pointerId) return
+        const x = event.clientX - from.x
+        if (Math.hypot(x, event.clientY - from.y) > TAP_SLOP_PX)
+          from.moved = true
+        setDrag(x)
       }}
       onPointerUp={(event) => {
-        if (start.current?.pointer !== event.pointerId) return
-        const distance = event.clientX - start.current.x
+        const from = start.current
+        if (from?.pointer !== event.pointerId) return
+        const distance = event.clientX - from.x
         reset()
         if (Math.abs(distance) > SWIPE_THRESHOLD_PX) onSwipe(distance > 0)
-        else if (Math.abs(distance) < TAP_SLOP_PX) onOpen()
+        else if (!from.moved) onOpen()
       }}
       onPointerCancel={reset}
-      className="min-h-40 flex-1 touch-pan-y gap-0 pb-2 text-lg select-none"
+      className="min-h-40 flex-1 touch-pan-y text-lg select-none"
       style={{
         transform: `translateX(${offset}px) rotate(${offset / PX_PER_TILT_DEGREE}deg)`,
         transition:
           drag === undefined ? `transform ${SWIPE_OUT_MS}ms ease-out` : "none",
       }}
     >
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
-        <PostByline post={post} />
+      <CardContent
+        ref={measure}
+        className={cn(
+          "mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden text-lg",
+          clipped &&
+            "[mask-image:linear-gradient(to_bottom,black_85%,transparent)]"
+        )}
+      >
         <PostText post={post} />
       </CardContent>
-      <Button variant="ghost" className="mx-2 h-11" onClick={onOpen}>
+      <Button
+        variant="ghost"
+        className="mx-2 mb-2 h-11"
+        autoFocus={autoFocus}
+        onClick={onOpen}
+      >
         Đọc hết
       </Button>
-    </Card>
+    </PostShell>
   )
 }

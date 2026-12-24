@@ -30,6 +30,7 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
   const [leaving, setLeaving] = React.useState(0)
   const [current, setCurrent] = React.useState<string>()
   const detail = useDetail()
+  const [refocus, setRefocus] = React.useState(false)
   const queue = posts.filter((post) => !marking.labelOf(post))
   const post = queue.find((item) => item.id === current) ?? queue[0]
   const left = total - (posts.length - queue.length)
@@ -40,8 +41,9 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
     if (drained) reload()
   }, [drained])
 
-  const decide = (keep: boolean) => {
+  const decide = (keep: boolean, fromDetail = false) => {
     if (!post || leaving) return
+    setRefocus(fromDetail)
     setLeaving(keep ? 1 : -1)
     setTimeout(() => {
       setLeaving(0)
@@ -75,8 +77,11 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
             key={post.id}
             post={post}
             leaving={leaving}
-            onSwipe={decide}
-            onOpen={() => detail.show(post)}
+            onSwipe={(keep) => decide(keep)}
+            onOpen={() => {
+              if (!leaving) detail.show(post)
+            }}
+            autoFocus={refocus}
           />
         )}
         {!post && left > 0 && <Skeleton className="flex-1" />}
@@ -128,9 +133,9 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
         label={null}
         open={detail.open}
         onClose={detail.close}
-        onDecide={(_, label) => {
+        onDecide={(target, label) => {
           detail.close()
-          decide(label === "keep")
+          if (target.id === post?.id) decide(label === "keep", true)
         }}
       />
     </div>

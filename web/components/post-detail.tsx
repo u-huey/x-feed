@@ -5,8 +5,10 @@ import { CheckIcon, XIcon } from "lucide-react"
 import { OpenPost } from "@/components/open-post"
 import { PostByline, PostText } from "@/components/post-body"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
@@ -64,8 +66,20 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
     return (
       <Drawer open={open} onOpenChange={change}>
         <DrawerContent>
-          <DrawerHeader>
+          <DrawerHeader className="relative min-h-16 justify-center pt-0">
             <DrawerTitle>{title}</DrawerTitle>
+            <DrawerClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2 size-11"
+                  aria-label="Đóng"
+                />
+              }
+            >
+              <XIcon />
+            </DrawerClose>
           </DrawerHeader>
           {body}
           <DrawerFooter>{actions}</DrawerFooter>
@@ -90,30 +104,36 @@ export function PostDetail({ post, label, open, onClose, onDecide }: Props) {
 function DetailBody({ post }: { post: Post }) {
   const links = post.links.filter((link) => /^https?:\/\//.test(link))
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 text-base">
-      <PostByline post={post} />
-      <PostText post={post} />
-      {links.length > 0 && (
-        <ul className="flex flex-col gap-1 border-t pt-3 text-sm [overflow-wrap:anywhere]">
-          {links.map((link) => (
-            <li key={link}>
-              <a
-                className="text-primary underline"
-                href={link}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {link}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {post.truncated && (
-        <p className="text-sm text-muted-foreground">
-          Bài này mới lấy được một phần. Mở trên X để đọc hết.
-        </p>
-      )}
+    <div className="flex min-h-0 flex-1 flex-col px-3">
+      <Card className="min-h-0 flex-1 gap-0 bg-tray py-0">
+        <div className="px-4 py-2.5">
+          <PostByline post={post} />
+        </div>
+        <Card className="min-h-0 flex-1 gap-4 overflow-y-auto p-4 text-base">
+          <PostText post={post} />
+          {links.length > 0 && (
+            <ul className="flex flex-col gap-1 border-t pt-3 text-sm [overflow-wrap:anywhere]">
+              {links.map((link) => (
+                <li key={link}>
+                  <a
+                    className="text-primary underline"
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {post.truncated && (
+            <p className="text-sm text-muted-foreground">
+              Bài này mới lấy được một phần. Mở trên X để đọc hết.
+            </p>
+          )}
+        </Card>
+      </Card>
     </div>
   )
 }
