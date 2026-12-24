@@ -11,14 +11,17 @@ import {
 } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
 import { Item, ItemActions, ItemContent, ItemTitle } from "@/components/ui/item"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { Author } from "@/lib/api"
 
 type Props = {
   authors: Author[]
+  loading: boolean
+  error?: string | null
   onPick: (author: Author) => void
 }
 
-export function PeopleList({ authors, onPick }: Props) {
+export function PeopleList({ authors, loading, error, onPick }: Props) {
   const [text, setText] = React.useState("")
   const query = text.trim().toLowerCase()
   const found = authors.filter(({ author }) =>
@@ -28,7 +31,7 @@ export function PeopleList({ authors, onPick }: Props) {
   return (
     <section className="flex min-w-0 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
       <h1 className="text-xl font-semibold tracking-tight">
-        Người · {authors.length}
+        Người{!loading && !error && ` · ${authors.length}`}
       </h1>
       <Input
         type="search"
@@ -38,11 +41,14 @@ export function PeopleList({ authors, onPick }: Props) {
         onChange={(event) => setText(event.target.value)}
         className="h-11 md:h-9 md:max-w-xs"
       />
-      {found.length === 0 && (
+      {loading && <Skeleton className="h-40 w-full" />}
+      {!loading && (error || found.length === 0) && (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>Không có ai</EmptyTitle>
-            <EmptyDescription>Thử tên khác.</EmptyDescription>
+            <EmptyTitle>
+              {error ? "Không đọc được dữ liệu" : "Không có ai"}
+            </EmptyTitle>
+            <EmptyDescription>{error ?? "Thử tên khác."}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}

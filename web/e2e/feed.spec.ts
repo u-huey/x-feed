@@ -146,6 +146,19 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByLabel("Tìm người")).toBeHidden()
   })
 
+  test("đọc danh sách người lỗi thì báo lỗi, không báo trống", async ({
+    page,
+  }, { project }) => {
+    await page.route("**/api/authors", (route) =>
+      route.fulfill({ status: 500 })
+    )
+    await openFeed(page, project.name)
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    await page.getByRole("button", { name: "Người", exact: true }).click()
+    await expect(page.getByText("Không đọc được dữ liệu")).toBeVisible()
+    await expect(page.getByText("Không có ai")).toBeHidden()
+  })
+
   test.describe("cảm ứng", () => {
     test.use({ hasTouch: true })
 

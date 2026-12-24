@@ -24,7 +24,11 @@ export default function Page() {
   const [open, setOpen] = React.useState<boolean>()
   const [selection, setSelection] = React.useState(initialSelection)
   const [version, setVersion] = React.useState(0)
-  const { data: authors = [] } = useApi<Author[]>("/api/authors", version)
+  const {
+    data: authors = [],
+    error: authorsError,
+    loading: authorsLoading,
+  } = useApi<Author[]>("/api/authors", version)
   const saved = React.useCallback(
     () => setVersion((current) => current + 1),
     []
@@ -48,6 +52,8 @@ export default function Page() {
         ) : selection.people ? (
           <PeopleList
             authors={authors}
+            loading={authorsLoading}
+            error={authorsError}
             onPick={({ author, unseen }) =>
               setSelection((current) => ({
                 ...current,
