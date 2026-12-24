@@ -109,6 +109,17 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(card).toContainText("Bản phát hành mới")
   })
 
+  test("lọc dùng select của hệ điều hành", async ({ page }, { project }) => {
+    await openFeed(page, project.name)
+    await page.getByRole("button", { name: "Lọc" }).click()
+    const range = page.getByRole("combobox", { name: "Thời gian" })
+    await expect(range).toHaveJSProperty("tagName", "SELECT")
+    await range.selectOption({ index: 1 })
+    await expect(range).not.toHaveValue("")
+    await page.getByRole("button", { name: "Xong" }).click()
+    await expect(page.getByRole("dialog")).toBeHidden()
+  })
+
   test.describe("cảm ứng", () => {
     test.use({ hasTouch: true })
 
