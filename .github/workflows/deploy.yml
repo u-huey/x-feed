@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-${{ github.ref }}
+
 jobs:
   build:
     if: github.event_name == 'pull_request'
@@ -38,7 +41,6 @@ jobs:
     if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
-    concurrency: deploy
     steps:
       - run: |
           install -d -m 700 ~/.ssh
