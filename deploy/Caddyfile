@@ -1,0 +1,13 @@
+x.phren.dev {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	handle /api/ingest {
+		reverse_proxy x-feed:8080
+	}
+	handle {
+		basic_auth {
+			USER HASH
+		}
+		reverse_proxy x-feed:8080
+	}
+}

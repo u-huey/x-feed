@@ -1,0 +1,11 @@
+*
+!api
+!web
+web/node_modules
+web/.next
+web/out
+web/test-results
+web/playwright-report
+web/.claude
+**/*.db*
+**/.env*
