@@ -6,12 +6,17 @@ import { Pager } from "@/components/pager"
 import { PostDeck } from "@/components/post-deck"
 import { PostWall } from "@/components/post-wall"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApi } from "@/hooks/use-api"
 import { useMarking } from "@/hooks/use-marking"
 import { useIsMobile } from "@/hooks/use-mobile"
-import type { PostPage } from "@/lib/api"
+import type { Post, PostPage } from "@/lib/api"
 import { postsUrl, views, type Selection } from "@/lib/views"
 
 type Props = {
@@ -23,27 +28,53 @@ type Props = {
 export function PostFeed({ selection, onSaved, onPage }: Props) {
   const [now] = React.useState(() => Date.now())
   const [reload, setReload] = React.useState(0)
-  const { data, error, loading } = useApi<PostPage>(postsUrl(selection, now), reload)
+  const { data, error, loading } = useApi<PostPage>(
+    postsUrl(selection, now),
+    reload
+  )
   const marking = useMarking(onSaved)
   const mobile = useIsMobile()
   const unseen = selection.label === "none"
   const deck = mobile && unseen
   const rest = data?.posts.filter((post) => !marking.labelOf(post)) ?? []
-  const emptied = data !== undefined && data.posts.length === 0 && selection.page > 1
-  const title = selection.author || views.find((view) => view.label === selection.label)?.title
+  const emptied =
+    data !== undefined && data.posts.length === 0 && selection.page > 1
+  const title =
+    selection.author ||
+    views.find((view) => view.label === selection.label)?.title
   const refresh = () => setReload((current) => current + 1)
+  const restart = () => (selection.page > 1 ? onPage(1) : refresh())
+  const [dropped, setDropped] = React.useState<Post[]>([])
+  const total =
+    data && unseen
+      ? data.total - (data.posts.length - rest.length)
+      : data?.total
 
   React.useEffect(() => {
     if (emptied) onPage(selection.page - 1)
   }, [emptied, onPage, selection.page])
 
-  const dropRest = () => Promise.all(rest.map((post) => marking.mark(post, "drop"))).then(refresh)
+  const dropRest = () =>
+    Promise.all(rest.map((post) => marking.mark(post, "drop"))).then(
+      (saved) => {
+        setDropped(rest.filter((_, i) => saved[i]))
+        refresh()
+      }
+    )
+
+  const undoDrop = () =>
+    Promise.all(dropped.map((post) => marking.mark(post, null))).then(
+      (saved) => {
+        setDropped(dropped.filter((_, i) => !saved[i]))
+        refresh()
+      }
+    )
 
   return (
-    <section className="flex min-w-0 flex-1 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
+    <section className="flex min-h-0 min-w-0 flex-1 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
       <h1 className="text-lg font-semibold">
         {title}
-        {data && <span className="text-muted-foreground"> · {data.total}</span>}
+        {data && <span className="text-muted-foreground"> · {total}</span>}
       </h1>
       {marking.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -52,19 +83,43 @@ export function PostFeed({ selection, onSaved, onPage }: Props) {
       )}
       {loading && <Skeleton className="h-40 w-full" />}
       {error && <Message title="Không đọc được dữ liệu" detail={error} />}
-      {data?.total === 0 && <Message title="Hết." detail="Không còn gì ở đây." />}
+      {data?.total === 0 && (
+        <Message title="Hết." detail="Không còn gì ở đây." />
+      )}
+      {dropped.length > 0 && (
+        <Button
+          variant="outline"
+          className="h-11 self-center bg-card md:h-9"
+          onClick={undoDrop}
+        >
+          Hoàn tác bỏ {dropped.length} bài
+        </Button>
+      )}
       {data && data.total > 0 && deck && (
-        <PostDeck posts={data.posts} total={data.total} marking={marking} onReload={refresh} />
+        <PostDeck
+          posts={data.posts}
+          total={data.total}
+          marking={marking}
+          onReload={restart}
+        />
       )}
       {data && data.total > 0 && !deck && (
         <>
           <PostWall posts={data.posts} marking={marking} />
           {unseen && rest.length > 0 && (
-            <Button variant="outline" className="h-11 self-center bg-card md:h-9" onClick={dropRest}>
+            <Button
+              variant="outline"
+              className="h-11 self-center bg-card md:h-9"
+              onClick={dropRest}
+            >
               Bỏ {rest.length} bài chưa chọn
             </Button>
           )}
-          <Pager page={selection.page} pages={Math.ceil(data.total / data.page_size)} onPage={onPage} />
+          <Pager
+            page={selection.page}
+            pages={Math.ceil(data.total / data.page_size)}
+            onPage={onPage}
+          />
         </>
       )}
     </section>

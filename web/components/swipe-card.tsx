@@ -6,14 +6,17 @@ import { PostBody } from "@/components/post-body"
 import { Card, CardContent } from "@/components/ui/card"
 import type { Post } from "@/lib/api"
 
-const THRESHOLD = 90
+export const SWIPE_OUT_MS = 160
+const SWIPE_THRESHOLD_PX = 90
+const EXIT_DISTANCE_PX = 500
+const PX_PER_TILT_DEGREE = 25
 
 type Props = { post: Post; leaving: number; onSwipe: (keep: boolean) => void }
 
 export function SwipeCard({ post, leaving, onSwipe }: Props) {
-  const start = React.useRef<number>(null)
+  const start = React.useRef<{ pointer: number; x: number }>(null)
   const [drag, setDrag] = React.useState<number>()
-  const offset = leaving ? leaving * 500 : (drag ?? 0)
+  const offset = leaving ? leaving * EXIT_DISTANCE_PX : (drag ?? 0)
   const reset = () => {
     start.current = null
     setDrag(undefined)
@@ -23,22 +26,26 @@ export function SwipeCard({ post, leaving, onSwipe }: Props) {
     <Card
       data-testid="swipe-card"
       onPointerDown={(event) => {
-        start.current = event.clientX
+        if (!event.isPrimary || event.button !== 0) return
+        start.current = { pointer: event.pointerId, x: event.clientX }
         event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onPointerMove={(event) => {
-        if (start.current !== null) setDrag(event.clientX - start.current)
+        if (start.current?.pointer === event.pointerId)
+          setDrag(event.clientX - start.current.x)
       }}
       onPointerUp={(event) => {
-        const distance = start.current === null ? 0 : event.clientX - start.current
+        if (start.current?.pointer !== event.pointerId) return
+        const distance = event.clientX - start.current.x
         reset()
-        if (Math.abs(distance) > THRESHOLD) onSwipe(distance > 0)
+        if (Math.abs(distance) > SWIPE_THRESHOLD_PX) onSwipe(distance > 0)
       }}
       onPointerCancel={reset}
-      className="h-[58svh] touch-pan-y overflow-y-auto text-lg select-none"
+      className="min-h-40 flex-1 touch-pan-y overflow-y-auto text-lg select-none"
       style={{
-        transform: `translateX(${offset}px) rotate(${offset / 25}deg)`,
-        transition: drag === undefined ? "transform 160ms ease-out" : "none",
+        transform: `translateX(${offset}px) rotate(${offset / PX_PER_TILT_DEGREE}deg)`,
+        transition:
+          drag === undefined ? `transform ${SWIPE_OUT_MS}ms ease-out` : "none",
       }}
     >
       <CardContent>
