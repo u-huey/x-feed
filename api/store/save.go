@@ -26,7 +26,7 @@ type News struct {
 	Meta  string `json:"meta"`
 }
 
-type post struct {
+type Post struct {
 	ID         string   `json:"id"`
 	URL        string   `json:"url"`
 	Author     string   `json:"author"`
@@ -88,7 +88,7 @@ func (s *Store) Save(ctx context.Context, batch Batch, at time.Time) error {
 }
 
 func insertPost(ctx context.Context, tx *sql.Tx, raw json.RawMessage, now string) error {
-	var p post
+	var p Post
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return fmt.Errorf("%w: bài không đọc được: %v", ErrBadBatch, err)
 	}
