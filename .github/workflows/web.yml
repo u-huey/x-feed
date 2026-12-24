@@ -1,0 +1,28 @@
+name: web
+
+on:
+  pull_request:
+    paths: [web/**, .github/workflows/web.yml]
+  push:
+    branches: [main]
+    paths: [web/**, .github/workflows/web.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+      - run: scripts/check-ui.sh
+      - run: bun run lint
+      - run: bun run build
+      - run: bun run typecheck
