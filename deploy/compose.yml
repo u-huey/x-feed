@@ -1,0 +1,13 @@
+name: x-feed
+services:
+  x-feed:
+    image: ghcr.io/u-huey/x-feed:${XFEED_TAG:?}
+    container_name: x-feed
+    restart: unless-stopped
+    init: true
+    env_file: secret.env
+    volumes: [./data:/data]
+    networks: [xfeed]
+networks:
+  xfeed:
+    external: true

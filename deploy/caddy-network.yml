@@ -1,0 +1,6 @@
+services:
+  caddy:
+    networks: [default, xfeed]
+networks:
+  xfeed:
+    external: true
