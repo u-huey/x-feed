@@ -13,7 +13,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       # So cả cây với cây rỗng: bắt dấu cách thừa cuối dòng và dấu conflict còn sót.
       - run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
