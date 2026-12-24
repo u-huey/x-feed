@@ -55,12 +55,12 @@ export function PostShell({
         className={cn("min-h-0 flex-1 gap-0 py-0", picked && "ring-primary")}
       >
         {children}
+        {footer && (
+          <div className="flex shrink-0 items-center justify-end gap-2 px-2 pb-2">
+            {footer}
+          </div>
+        )}
       </Card>
-      {footer && (
-        <div className="flex shrink-0 items-center justify-end gap-2 pt-1.5">
-          {footer}
-        </div>
-      )}
     </Card>
   )
 }
