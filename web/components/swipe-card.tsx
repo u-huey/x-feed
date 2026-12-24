@@ -4,12 +4,13 @@ import * as React from "react"
 
 import { PostText } from "@/components/post-body"
 import { PostShell } from "@/components/post-shell"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 import type { Post } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
-export const SWIPE_OUT_MS = 160
+export const SWIPE_OUT_MS = 250
 const SWIPE_THRESHOLD_PX = 90
 const EXIT_DISTANCE_PX = 500
 const PX_PER_TILT_DEGREE = 25
@@ -54,6 +55,7 @@ export function SwipeCard({
   return (
     <PostShell
       post={post}
+      face
       data-testid="swipe-card"
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return
@@ -83,13 +85,28 @@ export function SwipeCard({
         else if (!from.moved) onOpen()
       }}
       onPointerCancel={reset}
-      className="min-h-40 flex-1 touch-pan-y text-lg select-none"
+      className="relative min-h-40 flex-1 touch-pan-y text-lg shadow-lg select-none"
       style={{
         transform: `translateX(${offset}px) rotate(${offset / PX_PER_TILT_DEGREE}deg)`,
         transition:
           drag === undefined ? `transform ${SWIPE_OUT_MS}ms ease-out` : "none",
       }}
     >
+      <Badge
+        aria-hidden
+        className="pointer-events-none absolute top-20 left-5 z-10 h-auto -rotate-12 px-4 py-1 text-3xl font-bold transition-none"
+        style={{ opacity: Math.max(0, offset / SWIPE_THRESHOLD_PX) }}
+      >
+        GIỮ
+      </Badge>
+      <Badge
+        aria-hidden
+        variant="destructive"
+        className="pointer-events-none absolute top-20 right-5 z-10 h-auto rotate-12 px-4 py-1 text-3xl font-bold transition-none"
+        style={{ opacity: Math.max(0, -offset / SWIPE_THRESHOLD_PX) }}
+      >
+        BỎ
+      </Badge>
       <CardContent
         ref={measure}
         className={cn(

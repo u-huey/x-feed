@@ -34,7 +34,7 @@ export function PostText({ post, clamp }: { post: Post; clamp?: boolean }) {
       {post.quoted && (
         <span
           className={cn(
-            "rounded-md bg-muted p-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground",
+            "rounded-md border p-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground",
             clamp && "line-clamp-4"
           )}
         >

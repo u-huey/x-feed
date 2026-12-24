@@ -153,6 +153,7 @@ test.describe("màn rộng: bảng ghim", () => {
       .click()
     const detail = page.getByRole("dialog")
     await expect(detail).toContainText("Bản phát hành mới")
+    await expect(detail.getByRole("button", { name: "Đóng" })).toBeFocused()
     await detail.getByRole("button", { name: "Giữ", exact: true }).click()
     await expect(detail).toBeHidden()
     const keep = keepButtons(page, project.name).first()
