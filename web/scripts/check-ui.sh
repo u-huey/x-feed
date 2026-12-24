@@ -7,7 +7,7 @@ prefixes='(text|bg|border(-[trblxyse])?|ring|fill|stroke|from|via|to|outline|sha
 palette='((slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}|white|black)'
 
 forbid() {
-  if grep -rnE "$2" . --include='*.ts' --include='*.tsx' --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=out |
+  if grep -rnE "$2" . --include='*.ts' --include='*.tsx' --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=out --exclude-dir=.claude |
     grep -v '^\./components/ui/'; then
     echo "Luật UI: $1"
     failed=1
