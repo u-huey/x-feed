@@ -130,3 +130,46 @@
     @apply font-sans;
     }
 }
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 180ms;
+}
+
+::view-transition-old(*.keep):only-child {
+  animation: 180ms ease-in both leave-right;
+}
+
+::view-transition-old(*.drop):only-child {
+  animation: 180ms ease-in both leave-left;
+}
+
+@keyframes leave-right {
+  to {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+
+@keyframes leave-left {
+  to {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

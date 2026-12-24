@@ -1,14 +1,19 @@
-import { OpenPost } from "@/components/open-post"
+import * as React from "react"
+
+import { PostActions } from "@/components/post-actions"
 import { PostText } from "@/components/post-text"
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item"
 import type { Post } from "@/lib/api"
 import { formatCount, formatWhen } from "@/lib/format"
+import { MarkContext, rowTransition } from "@/lib/mark-context"
 
 export function PostList({ posts }: { posts: Post[] }) {
+  const { exitOf } = React.useContext(MarkContext)
+
   return (
     <ItemGroup>
       {posts.map((post) => (
-        <Item key={post.id} variant="outline">
+        <Item key={post.id} variant="outline" style={rowTransition(post.id, exitOf(post))}>
           <ItemContent className="min-w-0">
             <ItemTitle>
               {post.author}
@@ -18,8 +23,8 @@ export function PostList({ posts }: { posts: Post[] }) {
             </ItemTitle>
             <PostText post={post} />
           </ItemContent>
-          <ItemActions className="self-start">
-            <OpenPost post={post} />
+          <ItemActions className="basis-full justify-end">
+            <PostActions post={post} />
           </ItemActions>
         </Item>
       ))}
