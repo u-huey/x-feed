@@ -5,8 +5,17 @@ import { SlidersHorizontalIcon } from "lucide-react"
 
 import { AuthorCombobox } from "@/components/author-combobox"
 import { FilterSelect } from "@/components/filter-select"
+import { PhoneSelect } from "@/components/phone-select"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 import { Input } from "@/components/ui/input"
 import { ranges, types, type Selection } from "@/lib/views"
 
@@ -18,18 +27,41 @@ type Props = {
 
 export function FilterBar({ authors, selection, onChange }: Props) {
   const [text, setText] = React.useState(selection.q)
-  const set = (next: Partial<Selection>) => onChange((current) => ({ ...current, ...next, page: 1 }))
+  const set = (next: Partial<Selection>) =>
+    onChange((current) => ({ ...current, ...next, page: 1 }))
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      onChange((current) => (current.q === text ? current : { ...current, q: text, page: 1 }))
+      onChange((current) =>
+        current.q === text ? current : { ...current, q: text, page: 1 }
+      )
     }, 300)
     return () => clearTimeout(timer)
   }, [text, onChange])
 
-  const type = <FilterSelect name="Loại" value={selection.type} items={types} onChange={(value) => set({ type: value })} />
-  const range = <FilterSelect name="Thời gian" value={selection.range} items={ranges} onChange={(value) => set({ range: value })} />
-  const author = <AuthorCombobox authors={authors} value={selection.author} onChange={(value) => set({ author: value })} />
+  const type = (
+    <FilterSelect
+      name="Loại"
+      value={selection.type}
+      items={types}
+      onChange={(value) => set({ type: value })}
+    />
+  )
+  const range = (
+    <FilterSelect
+      name="Thời gian"
+      value={selection.range}
+      items={ranges}
+      onChange={(value) => set({ range: value })}
+    />
+  )
+  const author = (
+    <AuthorCombobox
+      authors={authors}
+      value={selection.author}
+      onChange={(value) => set({ author: value })}
+    />
+  )
 
   return (
     <div className="flex gap-2 px-3 pt-3 md:flex-wrap md:px-4">
@@ -47,7 +79,9 @@ export function FilterBar({ authors, selection, onChange }: Props) {
         {range}
       </div>
       <Drawer>
-        <DrawerTrigger render={<Button variant="outline" className="h-11 md:hidden" />}>
+        <DrawerTrigger
+          render={<Button variant="outline" className="h-11 md:hidden" />}
+        >
           <SlidersHorizontalIcon />
           Lọc
         </DrawerTrigger>
@@ -55,13 +89,33 @@ export function FilterBar({ authors, selection, onChange }: Props) {
           <DrawerHeader>
             <DrawerTitle>Lọc</DrawerTitle>
           </DrawerHeader>
-          <div className="flex flex-col gap-3 px-4">
-            {author}
-            {type}
-            {range}
+          <div className="flex flex-col gap-3 p-4">
+            <PhoneSelect
+              name="Người"
+              value={selection.author}
+              items={[
+                { value: "", label: "Mọi người" },
+                ...authors.map((name) => ({ value: name, label: name })),
+              ]}
+              onChange={(value) => set({ author: value })}
+            />
+            <PhoneSelect
+              name="Loại"
+              value={selection.type}
+              items={types}
+              onChange={(value) => set({ type: value })}
+            />
+            <PhoneSelect
+              name="Thời gian"
+              value={selection.range}
+              items={ranges}
+              onChange={(value) => set({ range: value })}
+            />
           </div>
           <DrawerFooter>
-            <DrawerClose render={<Button className="h-11" />}>Xong</DrawerClose>
+            <DrawerClose render={<Button className="h-12 text-base" />}>
+              Xong
+            </DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
