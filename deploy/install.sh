@@ -9,6 +9,8 @@ home=/home/$user
 
 id "$user" >/dev/null 2>&1 || useradd --create-home --shell /bin/sh "$user"
 
+docker network inspect xfeed >/dev/null 2>&1 || docker network create xfeed >/dev/null
+
 install -d -m 755 "$dir"
 install -d -m 700 "$dir/backups"
 install -d -m 700 -o 10001 -g 10001 "$dir/data"
