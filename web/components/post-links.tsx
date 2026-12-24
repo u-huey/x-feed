@@ -9,8 +9,11 @@ export function webLinks(links: string[]) {
 export function inlineLinks(text: string, links: string[]) {
   const parts = text.split(URL_PATTERN)
   const shown = parts.filter((_, i) => i % 2 === 1)
-  if (shown.length !== links.length || shown.some((url) => url.endsWith("…")))
-    return null
+  const ambiguous =
+    shown.length !== links.length ||
+    new Set(shown).size !== shown.length ||
+    shown.some((url) => url.endsWith("…"))
+  if (ambiguous) return null
   return parts.map((part, i) =>
     i % 2 === 1 ? (
       <PostLink key={i} href={links[(i - 1) / 2]}>
