@@ -74,7 +74,7 @@ export function FilterBar({ authors, selection, onChange }: Props) {
         className="h-11 min-w-0 flex-1 md:h-9 md:max-w-xs"
       />
       <div className="hidden gap-2 md:flex">
-        <div className="lg:hidden">{author}</div>
+        {author}
         {type}
         {range}
       </div>

@@ -120,6 +120,45 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByRole("dialog")).toBeHidden()
   })
 
+  test("chọn người ở khung Người thì ra bài của họ", async ({ page }, {
+    project,
+  }) => {
+    await page.route("**/api/authors", (route) =>
+      route.fulfill({
+        json: Array.from({ length: 12 }, (_, i) => ({
+          author: `nguoi${i}`,
+          unseen: 12 - i,
+        })),
+      })
+    )
+    await openFeed(page, project.name)
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    await page.getByRole("button", { name: "Người", exact: true }).click()
+    await expect(
+      page.getByRole("heading", { name: "Người · 12" })
+    ).toBeVisible()
+    await page.getByLabel("Tìm người").fill("nguoi11")
+    const asked = page.waitForRequest((request) =>
+      request.url().includes("author=nguoi11")
+    )
+    await page.getByRole("button", { name: /^nguoi11/ }).click()
+    await asked
+    await expect(page.getByLabel("Tìm người")).toBeHidden()
+  })
+
+  test("đọc danh sách người lỗi thì báo lỗi, không báo trống", async ({
+    page,
+  }, { project }) => {
+    await page.route("**/api/authors", (route) =>
+      route.fulfill({ status: 500 })
+    )
+    await openFeed(page, project.name)
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    await page.getByRole("button", { name: "Người", exact: true }).click()
+    await expect(page.getByText("Không đọc được dữ liệu")).toBeVisible()
+    await expect(page.getByText("Không có ai")).toBeHidden()
+  })
+
   test.describe("cảm ứng", () => {
     test.use({ hasTouch: true })
 
