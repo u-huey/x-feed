@@ -4,12 +4,15 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 )
 
 const timeFormat = "2006-01-02T15:04:05.000Z"
+
+var ErrBadBatch = errors.New("dữ liệu gửi lên sai")
 
 type Batch struct {
 	Posts  []json.RawMessage `json:"posts"`
@@ -87,10 +90,10 @@ func (s *Store) Save(ctx context.Context, batch Batch, at time.Time) error {
 func insertPost(ctx context.Context, tx *sql.Tx, raw json.RawMessage, now string) error {
 	var p post
 	if err := json.Unmarshal(raw, &p); err != nil {
-		return fmt.Errorf("bài không đọc được: %w", err)
+		return fmt.Errorf("%w: bài không đọc được: %v", ErrBadBatch, err)
 	}
 	if p.ID == "" || p.URL == "" || p.Author == "" || p.PostedAt == "" {
-		return fmt.Errorf("bài thiếu id, url, author hoặc posted_at: %q", p.URL)
+		return fmt.Errorf("%w: bài thiếu id, url, author hoặc posted_at: %q", ErrBadBatch, p.URL)
 	}
 	links, err := json.Marshal(append([]string{}, p.Links...))
 	if err != nil {
