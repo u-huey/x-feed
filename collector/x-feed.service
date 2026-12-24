@@ -1,0 +1,8 @@
+[Unit]
+Description=x-feed: lấy bài từ X và gửi lên máy chủ
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/x-feed/env
+ExecStart=%h/x-feed/collector/run.sh
+TimeoutStartSec=15min
