@@ -16,7 +16,7 @@ export function NewsList() {
 
   return (
     <section className="flex min-w-0 animate-in flex-col gap-3 p-3 duration-150 fade-in md:p-4">
-      <h1 className="text-lg font-semibold">Today&apos;s News</h1>
+      <h1 className="text-xl font-semibold tracking-tight">Today&apos;s News</h1>
       {loading && <Skeleton className="h-40 w-full" />}
       {(error || data?.length === 0) && (
         <Empty>

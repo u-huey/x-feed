@@ -95,6 +95,20 @@ test.describe("điện thoại: vuốt thẻ", () => {
     await expect(page.getByText("Hết.", { exact: true })).toBeVisible()
   })
 
+  test("chạm thẻ thì đọc hết bài, giữ trong đó thì sang thẻ sau", async ({
+    page,
+  }, { project }) => {
+    await openFeed(page, project.name)
+    const card = page.getByTestId("swipe-card")
+    await card.click({ position: { x: 40, y: 40 } })
+    const detail = page.getByRole("dialog")
+    await expect(detail).toContainText("Bản phát hành mới")
+    await detail.getByRole("button", { name: "Giữ", exact: true }).click()
+    await expect(card).toContainText("Ghi chú thứ hai")
+    await page.getByRole("button", { name: "Hoàn tác" }).click()
+    await expect(card).toContainText("Bản phát hành mới")
+  })
+
   test("lưu lỗi thì không đổi thẻ đang xem, bài lỗi vẫn chờ và có thông báo", async ({
     page,
   }, { project }) => {
@@ -128,6 +142,24 @@ test.describe("điện thoại: vuốt thẻ", () => {
 
 test.describe("màn rộng: bảng ghim", () => {
   test.skip(({ viewport }) => viewport!.width < 768)
+
+  test("bấm card thì đọc hết bài, giữ được ngay trong đó", async ({ page }, {
+    project,
+  }) => {
+    await openFeed(page, project.name)
+    await page
+      .getByRole("button", { name: `Đọc bài của e2e-${project.name}` })
+      .first()
+      .click()
+    const detail = page.getByRole("dialog")
+    await expect(detail).toContainText("Bản phát hành mới")
+    await detail.getByRole("button", { name: "Giữ", exact: true }).click()
+    await expect(detail).toBeHidden()
+    const keep = keepButtons(page, project.name).first()
+    await expect(keep).toHaveAttribute("aria-pressed", "true")
+    await keep.click()
+    await expect(keep).toHaveAttribute("aria-pressed", "false")
+  })
 
   test("chọn bài, tải lại vẫn còn, copy được cho Claude", async ({
     page,
@@ -204,13 +236,13 @@ test("đổi nền tối và giữ sau khi tải lại", async ({ page }) => {
     height: 640,
   })
   await page.goto("/")
-  await page.getByRole("button", { name: "Tối", exact: true }).click()
+  const dark = page.getByRole("button", { name: "Tối", exact: true })
+  if (!(await dark.isVisible()))
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+  await dark.click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
-  await expect(
-    page.getByRole("button", { name: "Tối", exact: true })
-  ).toBeInViewport({ ratio: 1 })
 })
 
 test("xem được tin và trạng thái lần lấy", async ({ page }) => {

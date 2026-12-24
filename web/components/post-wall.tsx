@@ -1,10 +1,13 @@
 "use client"
 
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, PlusIcon } from "lucide-react"
 
 import { OpenPost } from "@/components/open-post"
-import { PostBody } from "@/components/post-body"
+import { PostByline, PostText } from "@/components/post-body"
+import { PostDetail } from "@/components/post-detail"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { useDetail } from "@/hooks/use-detail"
 import type { Marking } from "@/hooks/use-marking"
 import type { Post } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -16,44 +19,73 @@ export function PostWall({
   posts: Post[]
   marking: Marking
 }) {
+  const detail = useDetail()
+
   return (
-    <ul className="columns-1 gap-3 md:columns-2 xl:columns-3">
-      {posts.map((post) => {
-        const label = marking.labelOf(post)
-        const picked = label === "keep"
-        return (
-          <li key={post.id} className="relative mb-3 break-inside-avoid">
-            <Button
-              variant="outline"
-              aria-pressed={picked}
-              aria-label={`Giữ bài của ${post.author}`}
-              aria-describedby={`post-${post.id}`}
-              onClick={() => {
-                if (!window.getSelection()?.toString())
-                  marking.mark(post, picked ? null : "keep")
-              }}
-              className={cn(
-                "block h-auto w-full rounded-xl bg-card p-4 pb-11 text-left text-base font-normal whitespace-normal select-text",
-                picked &&
-                  "border-primary bg-primary/10 hover:bg-primary/15 dark:border-primary dark:bg-primary/15",
-                label === "drop" && "opacity-50"
-              )}
-            >
-              <span id={`post-${post.id}`}>
-                <PostBody post={post} />
-                {label === "drop" && <span className="sr-only">đã bỏ</span>}
-              </span>
-            </Button>
-            {picked && (
-              <CheckIcon
-                aria-hidden
-                className="pointer-events-none absolute bottom-3 left-4 size-5 text-primary"
-              />
-            )}
-            <OpenPost post={post} className="absolute right-1 bottom-1" />
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      <ul className="columns-1 gap-3 md:columns-2 xl:columns-3">
+        {posts.map((post) => {
+          const label = marking.labelOf(post)
+          const picked = label === "keep"
+          return (
+            <li key={post.id} className="mb-3 break-inside-avoid">
+              <Card
+                className={cn(
+                  "gap-0 py-0",
+                  picked && "bg-primary/10 ring-primary dark:bg-primary/15",
+                  label === "drop" && "opacity-50"
+                )}
+              >
+                <CardContent className="px-0">
+                  <Button
+                    variant="ghost"
+                    aria-label={`Đọc bài của ${post.author}`}
+                    aria-describedby={`post-${post.id}`}
+                    onClick={() => {
+                      if (!window.getSelection()?.toString()) detail.show(post)
+                    }}
+                    className="block h-auto w-full rounded-none p-4 text-left text-base font-normal whitespace-normal select-text"
+                  >
+                    <span
+                      id={`post-${post.id}`}
+                      className="flex flex-col gap-2"
+                    >
+                      <PostByline post={post} />
+                      <PostText post={post} clamp />
+                      {label === "drop" && (
+                        <span className="sr-only">đã bỏ</span>
+                      )}
+                    </span>
+                  </Button>
+                </CardContent>
+                <div className="flex items-center justify-between px-2 pb-2">
+                  <Button
+                    variant={picked ? "default" : "ghost"}
+                    className="h-11 md:h-9"
+                    aria-pressed={picked}
+                    aria-label={`Giữ bài của ${post.author}`}
+                    onClick={() => marking.mark(post, picked ? null : "keep")}
+                  >
+                    {picked ? <CheckIcon /> : <PlusIcon />}
+                    {picked ? "Đã giữ" : "Giữ"}
+                  </Button>
+                  <OpenPost post={post} />
+                </div>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
+      <PostDetail
+        post={detail.post}
+        label={detail.post ? marking.labelOf(detail.post) : null}
+        open={detail.open}
+        onClose={detail.close}
+        onDecide={(post, label) => {
+          marking.mark(post, label)
+          detail.close()
+        }}
+      />
+    </>
   )
 }

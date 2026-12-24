@@ -5,6 +5,7 @@ import { NewspaperIcon } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -15,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { ThemeToggle } from "@/components/theme-toggle"
 import type { Author } from "@/lib/api"
 import { views, type Selection } from "@/lib/views"
 
@@ -32,7 +34,7 @@ export function AppSidebar({ authors, selection, onSelect }: Props) {
   }
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader className="font-semibold group-data-[collapsible=icon]:hidden">x-feed</SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -75,6 +77,9 @@ export function AppSidebar({ authors, selection, onSelect }: Props) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+        <ThemeToggle />
+      </SidebarFooter>
     </Sidebar>
   )
 }

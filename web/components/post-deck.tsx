@@ -4,6 +4,7 @@ import * as React from "react"
 import { CheckIcon, Undo2Icon, XIcon } from "lucide-react"
 
 import { OpenPost } from "@/components/open-post"
+import { PostDetail } from "@/components/post-detail"
 import { SWIPE_OUT_MS, SwipeCard } from "@/components/swipe-card"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +14,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useDetail } from "@/hooks/use-detail"
 import type { Marking } from "@/hooks/use-marking"
 import type { Post } from "@/lib/api"
 
@@ -27,6 +29,7 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
   const [history, setHistory] = React.useState<Post[]>([])
   const [leaving, setLeaving] = React.useState(0)
   const [current, setCurrent] = React.useState<string>()
+  const detail = useDetail()
   const queue = posts.filter((post) => !marking.labelOf(post))
   const post = queue.find((item) => item.id === current) ?? queue[0]
   const left = total - (posts.length - queue.length)
@@ -73,6 +76,7 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
             post={post}
             leaving={leaving}
             onSwipe={decide}
+            onOpen={() => detail.show(post)}
           />
         )}
         {!post && left > 0 && <Skeleton className="flex-1" />}
@@ -119,6 +123,16 @@ export function PostDeck({ posts, total, marking, onReload }: Props) {
           </>
         )}
       </div>
+      <PostDetail
+        post={detail.post}
+        label={null}
+        open={detail.open}
+        onClose={detail.close}
+        onDecide={(_, label) => {
+          detail.close()
+          decide(label === "keep")
+        }}
+      />
     </div>
   )
 }

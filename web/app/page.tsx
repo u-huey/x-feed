@@ -8,7 +8,6 @@ import { FilterBar } from "@/components/filter-bar"
 import { NewsList } from "@/components/news-list"
 import { PostFeed } from "@/components/post-feed"
 import { RunStatus } from "@/components/run-status"
-import { ThemeToggle } from "@/components/theme-toggle"
 import {
   SidebarInset,
   SidebarProvider,
@@ -42,11 +41,10 @@ export default function Page() {
         selection={selection}
         onSelect={setSelection}
       />
-      <SidebarInset className="min-w-0 [@media(min-height:520px)]:has-data-deck:h-svh">
-        <header className="flex items-center gap-2 border-b bg-card p-2">
+      <SidebarInset className="min-w-0 [@media(min-height:520px)]:has-data-deck:h-dvh">
+        <header className="flex items-center gap-2 border-b p-2">
           <SidebarTrigger className="size-11 md:size-9" />
           <RunStatus />
-          <ThemeToggle />
         </header>
         {selection.news ? (
           <NewsList />
