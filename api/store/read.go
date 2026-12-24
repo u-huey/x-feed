@@ -38,8 +38,8 @@ func (f Filter) where() (string, []any) {
 		clauses, args = append(clauses, clause), append(args, values...)
 	}
 	if f.Query != "" {
-		pattern := "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(f.Query) + "%"
-		add(`(text LIKE ? ESCAPE '\' OR quoted LIKE ? ESCAPE '\' OR author LIKE ? ESCAPE '\')`, pattern, pattern, pattern)
+		needle := strings.ToLower(f.Query)
+		add("(instr(fold(text), ?) > 0 OR instr(fold(quoted), ?) > 0 OR instr(fold(author), ?) > 0)", needle, needle, needle)
 	}
 	if f.Author != "" {
 		add("author = ?", f.Author)
